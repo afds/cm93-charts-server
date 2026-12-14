@@ -191,3 +191,18 @@ async fn x_forwarded_proto_sets_https_scheme() {
     let tiles = json["sources"]["cm93"]["tiles"][0].as_str().unwrap();
     assert_eq!(tiles, "https://charts.example.com/tiles/{z}/{x}/{y}.pbf");
 }
+
+#[tokio::test]
+async fn tiles_outside_zoom_range_are_not_found() {
+    // empty_state serves z0..=16.
+    let app = build_router(empty_state());
+    let resp = app
+        .oneshot(get_with_host(
+            "/tiles/17/0/0.pbf",
+            "http://localhost:3000",
+            "localhost:8080",
+        ))
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+}

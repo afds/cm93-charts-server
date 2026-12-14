@@ -98,6 +98,10 @@ async fn xyz_tile(
     if !valid_tile_coords(z, x, y) {
         return (StatusCode::BAD_REQUEST, "invalid tile coordinates").into_response();
     }
+    // Outside the advertised range: clients overzoom from `maxzoom` instead.
+    if z < state.min_zoom || z > state.max_zoom {
+        return StatusCode::NOT_FOUND.into_response();
+    }
 
     // Rendering is CPU-bound; keep it off the async executor.
     let result = tokio::task::spawn_blocking(move || render_tile(&state.ctx, z, x, y)).await;

@@ -214,7 +214,7 @@ cm93-server <source> [--dictionary <dir>] --listen 0.0.0.0:8080 --max-zoom 16
 
 | Path | Purpose |
 |------|---------|
-| `/tiles/{z}/{x}/{y}.pbf` | gzipped MVT vector tile (`204 No Content` when empty) |
+| `/tiles/{z}/{x}/{y}.pbf` | gzipped MVT vector tile (`204 No Content` when empty, `404` outside `--min-zoom`..`--max-zoom`) |
 | `/style.json` | a minimal MapLibre GL style that references this server's tiles — point a vector client at this single URL |
 | `/tilejson.json` | TileJSON 3.0 metadata |
 | `/healthz` / `/readyz` | liveness / readiness (`readyz` is 503 until the cell index is built) |
