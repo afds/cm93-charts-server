@@ -13,7 +13,6 @@ members = [
 version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
-repository = "https://github.com/REPLACE_ME/cm93-rs"
 
 [workspace.dependencies]
 # MVT / protobuf
@@ -26,9 +25,8 @@ flate2 = "1.0"
 # Web server
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }
-tower-http = { version = "0.6", features = ["trace", "cors"] }
+tower-http = { version = "0.6", features = ["cors"] }
 rstar = "0.13"
-serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 # CLI
@@ -37,7 +35,3 @@ clap = { version = "4", features = ["derive"] }
 # Errors
 thiserror = "2.0"
 anyhow = "1.0"
-
-# Testing
-proptest = "1"
-rstest = "0.26"

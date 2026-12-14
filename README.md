@@ -1,9 +1,8 @@
 # cm93-rs
 
-A Rust rewrite of [`cm93-tiler`](../cm93-tiler) — a decoder and tile server for
-Jeppesen CM93 v2 vector charts. See
-[`../cm93-tiler/docs/rust_rewrite_design.md`](../cm93-tiler/docs/rust_rewrite_design.md)
-for the full design and rationale.
+A Rust rewrite of the C++ `cm93-tiler` — a decoder and tile server for
+Jeppesen CM93 v2 vector charts. The full design and rationale live in that
+project's `docs/rust_rewrite_design.md` (not part of this repo).
 
 ## Status
 

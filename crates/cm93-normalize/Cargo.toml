@@ -3,11 +3,8 @@ name = "cm93-normalize"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository.workspace = true
 description = "Normalizes decoded CM93 features into geographic geometry and typed attributes."
 
 [dependencies]
 cm93-decode = { path = "../cm93-decode" }
 
-[dev-dependencies]
-rstest.workspace = true

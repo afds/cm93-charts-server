@@ -3,7 +3,6 @@ name = "cm93-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository.workspace = true
 description = "Command-line CM93 tiler: tile/inspect subcommands over CM93 datasets."
 
 [[bin]]
