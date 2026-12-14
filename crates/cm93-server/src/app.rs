@@ -1,0 +1,159 @@
+//! axum HTTP application: routes, handlers, and shared state.
+//!
+//! Implements the primary endpoints from the design (§8.1): XYZ vector tiles,
+//! TileJSON metadata, and liveness/readiness probes. CPU-bound rendering runs
+//! on the blocking pool so the async executor stays responsive.
+
+use std::sync::Arc;
+
+use axum::{
+    Json, Router,
+    extract::{Path, State},
+    http::{HeaderMap, StatusCode, header},
+    response::{IntoResponse, Response},
+    routing::get,
+};
+use serde_json::json;
+use tower_http::cors::{Any, CorsLayer};
+
+use crate::render::{RenderContext, render_tile};
+use crate::style::build_style;
+
+/// Shared server state.
+pub struct AppState {
+    pub ctx: RenderContext,
+    /// Fallback tile-URL template used only when a request carries no usable
+    /// `Host` header. Normal requests derive the URL from the request host so
+    /// the advertised tiles URL always points back at whatever address the
+    /// client actually reached (never the `0.0.0.0` bind wildcard).
+    pub tile_url_template: String,
+    pub min_zoom: u32,
+    pub max_zoom: u32,
+}
+
+/// Build the XYZ tile-URL template to advertise, derived from the request's
+/// `Host` header (e.g. `http://localhost:8080/tiles/{z}/{x}/{y}.pbf`). Falls
+/// back to the configured template when no host is present. Honors
+/// `X-Forwarded-Proto` so the scheme is correct behind a TLS-terminating proxy.
+fn tiles_url_for_request(headers: &HeaderMap, fallback: &str) -> String {
+    let host = headers
+        .get(header::HOST)
+        .and_then(|h| h.to_str().ok())
+        .filter(|h| !h.is_empty());
+    match host {
+        Some(host) => {
+            let scheme = headers
+                .get("x-forwarded-proto")
+                .and_then(|h| h.to_str().ok())
+                .filter(|s| !s.is_empty())
+                .unwrap_or("http");
+            format!("{scheme}://{host}/tiles/{{z}}/{{x}}/{{y}}.pbf")
+        }
+        None => fallback.to_string(),
+    }
+}
+
+/// Build the axum router with all routes wired to `state`.
+///
+/// A permissive CORS layer (any origin, GET) is attached so browser clients
+/// like Freeboard-SK can fetch tiles cross-origin — the SignalK UI is served
+/// from a different origin (port) than this tile server.
+pub fn build_router(state: Arc<AppState>) -> Router {
+    let cors = CorsLayer::new()
+        .allow_origin(Any)
+        .allow_methods([axum::http::Method::GET])
+        .allow_headers(Any);
+
+    Router::new()
+        // axum 0.8 disallows a literal suffix on a path-param segment, so the
+        // last segment is captured whole (e.g. "12.pbf") and the extension is
+        // stripped in the handler.
+        .route("/tiles/{z}/{x}/{y_ext}", get(xyz_tile))
+        .route("/tilejson.json", get(tilejson))
+        .route("/style.json", get(style))
+        .route("/healthz", get(healthz))
+        .route("/readyz", get(readyz))
+        .layer(cors)
+        .with_state(state)
+}
+
+fn valid_tile_coords(z: u32, x: u32, y: u32) -> bool {
+    if z > 24 {
+        return false;
+    }
+    let max = 1u64 << z;
+    (x as u64) < max && (y as u64) < max
+}
+
+/// `GET /tiles/{z}/{x}/{y}.pbf` — a gzipped MVT vector tile, 204 when empty.
+async fn xyz_tile(
+    Path((z, x, y_ext)): Path<(u32, u32, String)>,
+    State(state): State<Arc<AppState>>,
+) -> Response {
+    // Accept either "12" or "12.pbf" for the last segment.
+    let y_str = y_ext.strip_suffix(".pbf").unwrap_or(&y_ext);
+    let Ok(y) = y_str.parse::<u32>() else {
+        return (StatusCode::BAD_REQUEST, "invalid tile y").into_response();
+    };
+    if !valid_tile_coords(z, x, y) {
+        return (StatusCode::BAD_REQUEST, "invalid tile coordinates").into_response();
+    }
+
+    // Rendering is CPU-bound; keep it off the async executor.
+    let result = tokio::task::spawn_blocking(move || render_tile(&state.ctx, z, x, y)).await;
+
+    match result {
+        Ok(Some(bytes)) => (
+            [
+                (header::CONTENT_TYPE, "application/x-protobuf"),
+                (header::CONTENT_ENCODING, "gzip"),
+                // Short TTL: tiles are cheap to re-fetch and the rendering is
+                // evolving. A long max-age previously let browsers replay stale
+                // responses (e.g. ones cached before CORS headers were added),
+                // which surfaced as phantom CORS failures. `Vary: Origin` keeps
+                // shared caches from serving one origin's response to another.
+                (header::CACHE_CONTROL, "public, max-age=300"),
+                (header::VARY, "Origin"),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Ok(None) => StatusCode::NO_CONTENT.into_response(),
+        Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "render task failed").into_response(),
+    }
+}
+
+/// `GET /tilejson.json` — TileJSON 3.0 metadata pointing at the XYZ endpoint.
+async fn tilejson(headers: HeaderMap, State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    let tiles_url = tiles_url_for_request(&headers, &state.tile_url_template);
+    Json(json!({
+        "tilejson": "3.0.0",
+        "name": "cm93",
+        "scheme": "xyz",
+        "tiles": [tiles_url],
+        "minzoom": state.min_zoom,
+        "maxzoom": state.max_zoom,
+        "bounds": [-180.0, -85.05112877980659, 180.0, 85.05112877980659],
+    }))
+}
+
+/// `GET /style.json` — a minimal MapLibre style referencing this server's
+/// tiles, so a client can load charts from a single URL.
+async fn style(headers: HeaderMap, State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    let tiles_url = tiles_url_for_request(&headers, &state.tile_url_template);
+    Json(build_style(&tiles_url, state.min_zoom, state.max_zoom))
+}
+
+/// `GET /healthz` — liveness.
+async fn healthz() -> impl IntoResponse {
+    StatusCode::OK
+}
+
+/// `GET /readyz` — readiness; 503 until the cell index has cells.
+async fn readyz(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    if state.ctx.index.is_empty() {
+        (StatusCode::SERVICE_UNAVAILABLE, "cell index empty")
+    } else {
+        (StatusCode::OK, "ready")
+    }
+}

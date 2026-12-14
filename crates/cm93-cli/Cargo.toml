@@ -1,0 +1,19 @@
+[package]
+name = "cm93-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Command-line CM93 tiler: tile/inspect subcommands over CM93 datasets."
+
+[[bin]]
+name = "cm93"
+path = "src/main.rs"
+
+[dependencies]
+cm93-decode = { path = "../cm93-decode" }
+cm93-normalize = { path = "../cm93-normalize" }
+cm93-tile = { path = "../cm93-tile" }
+cm93-mbtiles = { path = "../cm93-mbtiles" }
+clap.workspace = true
+anyhow.workspace = true

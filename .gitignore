@@ -1,0 +1,11 @@
+/target
+**/*.rs.bk
+Cargo.lock.orig
+
+# Local chart data: a per-machine symlink (e.g. ./charts -> /path/to/cm93_2015).
+# Each clone creates its own; the target path is not portable.
+/charts
+
+# Browser captures (may contain session cookies) and local tool state.
+*.har
+/.memsearch

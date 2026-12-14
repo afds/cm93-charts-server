@@ -1,0 +1,13 @@
+[package]
+name = "cm93-decode"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "CM93 v2 cell decoder: XOR de-obfuscation, dictionary, and cell/feature-record parser."
+
+[dependencies]
+thiserror.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "cm93-tile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bins, quantizes, and encodes normalized CM93 features into Mapbox Vector Tiles."
+
+[dependencies]
+cm93-decode = { path = "../cm93-decode" }
+cm93-normalize = { path = "../cm93-normalize" }
+prost.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
