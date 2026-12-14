@@ -18,7 +18,8 @@ MAXZOOM   ?= 16
 CELLCACHE ?= 256
 
 # Real-chart parity/integration tests read this; export so `make test` picks it up.
-export CM93_REAL_CHART_DIR ?= $(CHARTS)
+# Absolute: cargo runs each test from its crate dir, where ./charts does not exist.
+export CM93_REAL_CHART_DIR ?= $(abspath $(CHARTS))
 
 CARGO ?= cargo
 SERVER_BIN := target/release/cm93-server

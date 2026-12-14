@@ -91,7 +91,7 @@ cargo run -p cm93-decode --example scan -- ./charts/<subdir>
 cargo run -p cm93-decode --example probe -- ./charts/<subdir>/A/<cell>.A
 
 # Integration test over a 50-cell sample (skips cleanly if data absent):
-CM93_REAL_CHART_DIR=./charts cargo test -p cm93-decode --test real_data
+CM93_REAL_CHART_DIR=$PWD/charts cargo test -p cm93-decode --test real_data
 ```
 
 On the reference corpus, `cm93-decode` agrees with the C++ decoder cell-for-cell
