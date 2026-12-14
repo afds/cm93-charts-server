@@ -77,7 +77,10 @@ impl CellIndex {
             // and the index is built once at startup.
             let cell = match load_cell(path) {
                 Ok(CellLoad::Complete(c)) | Ok(CellLoad::Truncated { cell: c, .. }) => c,
-                Err(_) => continue,
+                Err(e) => {
+                    eprintln!("warning: skipping {}: {e}", path.display());
+                    continue;
+                }
             };
             let h = &cell.header;
             let band = path

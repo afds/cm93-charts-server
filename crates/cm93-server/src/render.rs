@@ -48,11 +48,23 @@ impl CellCache {
         }
 
         // Decode + normalize outside the lock.
+        // Failures are cached as empty, so each is logged once per cache life.
         let features = match load_cell(path) {
-            Ok(CellLoad::Complete(c)) | Ok(CellLoad::Truncated { cell: c, .. }) => {
+            Ok(CellLoad::Complete(c)) => FeatureNormalizer::new().normalize(&c, dict).features,
+            Ok(CellLoad::Truncated { cell: c, reason }) => {
+                eprintln!(
+                    "warning: {} truncated ({reason:?}); using partial cell",
+                    path.display()
+                );
                 FeatureNormalizer::new().normalize(&c, dict).features
             }
-            Err(_) => Vec::new(),
+            Err(e) => {
+                eprintln!(
+                    "warning: {} failed to load: {e}; drawing nothing for it",
+                    path.display()
+                );
+                Vec::new()
+            }
         };
         let arc = Arc::new(features);
 
