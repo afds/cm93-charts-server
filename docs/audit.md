@@ -7,7 +7,7 @@ hitting `cm93-server`, ~30k cells on disk. Each item is fixed in its own commit
 | # | Finding | Status |
 |---|---------|--------|
 | 1 | Nothing committed; `test.har` (SignalK session cookies) in repo root | fixed — `*.har` ignored, initial commit |
-| 2 | Server selected tile features via the batch binner, whose `max_tiles_per_feature` guardrail dropped large polygons (land, depth areas) at high zoom / fallback bands → blank areas | open |
+| 2 | Server selected tile features via the batch binner, whose `max_tiles_per_feature` guardrail dropped large polygons (land, depth areas) at high zoom / fallback bands → blank areas | fixed |
 | 3 | Tile handler ignored `--min-zoom` / `--max-zoom` (accepted z ≤ 24) | open |
 | 4 | Cell load errors / truncations were silent in the server | open |
 | 5 | Cell + dictionary discovery duplicated in server and CLI, and the copies disagreed (extensions, single-file filter) | open |

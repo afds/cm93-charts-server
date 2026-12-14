@@ -19,9 +19,7 @@ use std::sync::{Arc, Mutex};
 
 use cm93_decode::{CellLoad, Dictionary, load_cell};
 use cm93_normalize::{FeatureNormalizer, NormalizedFeature};
-use cm93_tile::{
-    BinningOptions, TileCoordinate, TileOptions, bin_normalized_features, encode_tile, tile_bounds,
-};
+use cm93_tile::{TileCoordinate, TileOptions, encode_tile, feature_touches_tile, tile_bounds};
 use flate2::Compression;
 use flate2::write::GzEncoder;
 
@@ -80,10 +78,11 @@ pub struct RenderContext {
 /// Render a single tile to uncompressed MVT bytes, or `None` if empty (no
 /// overlapping cells, or no features bin to this tile).
 ///
-/// To match the batch pipeline exactly, the contributing cells' features are
-/// binned at the target zoom and only those that fall on this tile are encoded
-/// — `encode_tile` itself does not bin, so feeding it every feature would place
-/// off-tile geometry. Selecting via the binner reproduces `tile_features`.
+/// `encode_tile` itself does not bin, so feeding it every feature would place
+/// off-tile geometry. Features are selected with [`feature_touches_tile`] — the
+/// binner's coverage rule for one tile, minus its `max_tiles_per_feature`
+/// guardrail, which would otherwise drop large polygons (land, depth areas) at
+/// high zoom.
 pub fn render_tile_pbf(ctx: &RenderContext, z: u32, x: u32, y: u32) -> Option<Vec<u8>> {
     let coordinate = TileCoordinate { z, x, y };
     let bounds = tile_bounds(&coordinate);
@@ -112,14 +111,9 @@ pub fn render_tile_pbf(ctx: &RenderContext, z: u32, x: u32, y: u32) -> Option<Ve
         return None;
     }
 
-    let single_zoom = BinningOptions {
-        min_zoom: z,
-        max_zoom: z,
-        max_tiles_per_feature: ctx.options.binning.max_tiles_per_feature,
-    };
-    let binning = bin_normalized_features(&features, &single_zoom);
-    let unit = binning.tiles.iter().find(|u| u.coordinate == coordinate)?;
-    let indices: Vec<usize> = unit.features.iter().map(|f| f.feature_index).collect();
+    let indices: Vec<usize> = (0..features.len())
+        .filter(|&i| feature_touches_tile(&features[i], &coordinate))
+        .collect();
 
     // A band can geographically cover a tile while contributing only CM93
     // meta/internal objects (class names `M_*`, `_*`, `$*`) there — a coverage

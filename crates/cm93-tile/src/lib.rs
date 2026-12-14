@@ -22,6 +22,7 @@ pub mod vector_tile;
 
 pub use bin::{
     BinningOptions, BinningResult, FeatureReference, TileWorkUnit, bin_normalized_features,
+    feature_touches_tile,
 };
 pub use geometry::{
     EncodedGeometry, GeometryEncodingOptions, GeometryEncodingResult, encode_line_string_geometry,
