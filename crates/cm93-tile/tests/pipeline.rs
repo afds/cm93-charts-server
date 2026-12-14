@@ -59,7 +59,7 @@ fn tile_features_produces_named_layer() {
 #[test]
 fn empty_tile_is_skipped_unless_requested() {
     // A feature whose geometry collapses contributes no layer.
-    let features = vec![NormalizedFeature {
+    let feature = NormalizedFeature {
         object_type: 1,
         class_code: "1".to_string(),
         class_name: "COALNE".to_string(),
@@ -68,9 +68,9 @@ fn empty_tile_is_skipped_unless_requested() {
             points: vec![LonLat { lon: 0.0, lat: 0.0 }],
         }),
         ..NormalizedFeature::default()
-    }];
+    };
     let coordinate = TileCoordinate { z: 5, x: 16, y: 10 };
-    let out = encode_tile(coordinate, &[0], &features, &TileOptions::default(), |_| {});
+    let out = encode_tile(coordinate, [(0, &feature)], &TileOptions::default(), |_| {});
     assert!(out.is_none(), "degenerate-only tile should be skipped");
 }
 

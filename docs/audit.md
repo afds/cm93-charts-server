@@ -11,7 +11,7 @@ hitting `cm93-server`, ~30k cells on disk. Each item is fixed in its own commit
 | 3 | Tile handler ignored `--min-zoom` / `--max-zoom` (accepted z ≤ 24) | fixed — 404 outside range |
 | 4 | Cell load errors / truncations were silent in the server | fixed — logged to stderr |
 | 5 | Cell + dictionary discovery duplicated in server and CLI, and the copies disagreed (extensions, single-file filter) | fixed — one copy in `cm93_decode::discover` |
-| 6 | Every tile request deep-copied all features of every overlapping cell | open |
+| 6 | Every tile request deep-copied all features of every overlapping cell | fixed — features borrowed, no copy |
 | 7 | Cell cache cleared *entirely* when full → re-decode storms while panning | open |
 | 8 | Real-chart parity tests never run in CI | open |
 | 9 | Index build decoded every full cell just to read its header bounds | open |

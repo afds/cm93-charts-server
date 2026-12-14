@@ -53,12 +53,12 @@ fn geometry_is_empty(feature: &NormalizedFeature) -> bool {
 }
 
 /// Encode a single tile's features into a `Tile`, or `None` when the tile has
-/// no surviving features and `emit_empty_tiles` is false. `warn` receives
-/// per-feature diagnostics.
-pub fn encode_tile(
+/// no surviving features and `emit_empty_tiles` is false. `features` yields
+/// `(feature_index, feature)` pairs; the index becomes the MVT feature id and
+/// labels warnings. `warn` receives per-feature diagnostics.
+pub fn encode_tile<'a>(
     coordinate: TileCoordinate,
-    feature_indices: &[usize],
-    features: &[NormalizedFeature],
+    features: impl IntoIterator<Item = (usize, &'a NormalizedFeature)>,
     options: &TileOptions,
     mut warn: impl FnMut(&str),
 ) -> Option<RenderedTile> {
@@ -66,9 +66,7 @@ pub fn encode_tile(
     // layer order matching the C++ std::map.
     let mut layers: BTreeMap<String, Vec<TileLayerFeature>> = BTreeMap::new();
 
-    for &feature_index in feature_indices {
-        let feature = &features[feature_index];
-
+    for (feature_index, feature) in features {
         if !geometry_supported(&feature.geometry) {
             warn(&format!(
                 "Feature {feature_index}: uses unsupported geometry type"
@@ -155,8 +153,11 @@ pub fn tile_features(
 
     let mut tiles = Vec::new();
     for unit in &binning.tiles {
-        let indices: Vec<usize> = unit.features.iter().map(|f| f.feature_index).collect();
-        if let Some(rendered) = encode_tile(unit.coordinate, &indices, features, options, |w| {
+        let unit_features = unit
+            .features
+            .iter()
+            .map(|r| (r.feature_index, &features[r.feature_index]));
+        if let Some(rendered) = encode_tile(unit.coordinate, unit_features, options, |w| {
             warnings.push(w.to_string())
         }) {
             tiles.push(rendered);

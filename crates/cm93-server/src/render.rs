@@ -114,17 +114,18 @@ pub fn render_tile_pbf(ctx: &RenderContext, z: u32, x: u32, y: u32) -> Option<Ve
     }
     let cells = &band_groups[0];
 
-    let mut features: Vec<NormalizedFeature> = Vec::new();
-    for entry in cells {
-        let cell_features = ctx.cell_cache.get_or_load(&entry.path, &ctx.dictionary);
-        features.extend(cell_features.iter().cloned());
-    }
-    if features.is_empty() {
-        return None;
-    }
-
-    let indices: Vec<usize> = (0..features.len())
-        .filter(|&i| feature_touches_tile(&features[i], &coordinate))
+    // Keep only the features on this tile, numbered by their position in the
+    // cells' concatenated feature lists (the merged batch input), since that
+    // index becomes the MVT feature id.
+    let loaded: Vec<_> = cells
+        .iter()
+        .map(|entry| ctx.cell_cache.get_or_load(&entry.path, &ctx.dictionary))
+        .collect();
+    let features: Vec<(usize, &NormalizedFeature)> = loaded
+        .iter()
+        .flat_map(|cell| cell.iter())
+        .enumerate()
+        .filter(|(_, f)| feature_touches_tile(f, &coordinate))
         .collect();
 
     // A band can geographically cover a tile while contributing only CM93
@@ -133,8 +134,8 @@ pub fn render_tile_pbf(ctx: &RenderContext, z: u32, x: u32, y: u32) -> Option<Ve
     // returns 204) so the client shows the background water rather than a
     // degenerate, near-blank tile. This is a per-tile *visibility* decision, not
     // a per-tile *band* decision, so it introduces no cross-tile seams.
-    let has_real_content = indices.iter().any(|&i| {
-        let name = &features[i].class_name;
+    let has_real_content = features.iter().any(|(_, f)| {
+        let name = &f.class_name;
         !name.is_empty()
             && !name.starts_with("M_")
             && !name.starts_with('_')
@@ -144,7 +145,7 @@ pub fn render_tile_pbf(ctx: &RenderContext, z: u32, x: u32, y: u32) -> Option<Ve
         return None;
     }
 
-    encode_tile(coordinate, &indices, &features, &ctx.options, |_| {}).map(|r| r.tile.to_bytes())
+    encode_tile(coordinate, features, &ctx.options, |_| {}).map(|r| r.tile.to_bytes())
 }
 
 /// Render a single tile to gzipped MVT bytes, or `None` if the tile is empty.
