@@ -10,15 +10,14 @@ pub mod index;
 pub mod render;
 pub mod style;
 
-use std::path::Path;
 use std::sync::Arc;
 
 use anyhow::{Context, Result, bail};
-use cm93_decode::Dictionary;
+use cm93_decode::{Dictionary, discover_cells, discover_dictionary};
 use cm93_tile::{BinningOptions, TileOptions};
 
 use app::AppState;
-use index::{CellIndex, discover_cells};
+use index::CellIndex;
 use render::{CellCache, RenderContext};
 
 /// Configuration for constructing the server state.
@@ -72,34 +71,4 @@ pub fn build_state(config: ServerConfig) -> Result<Arc<AppState>> {
         min_zoom: config.min_zoom,
         max_zoom: config.max_zoom,
     }))
-}
-
-/// Find the directory containing `CM93OBJ.DIC` at or under `root`.
-fn discover_dictionary(root: &Path) -> Option<std::path::PathBuf> {
-    if root.is_file() {
-        return root.parent().and_then(discover_dictionary);
-    }
-    let mut stack = vec![root.to_path_buf()];
-    while let Some(dir) = stack.pop() {
-        let Ok(entries) = std::fs::read_dir(&dir) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            match entry.file_type() {
-                Ok(ft) if ft.is_dir() => stack.push(path),
-                Ok(ft)
-                    if ft.is_file()
-                        && path
-                            .file_name()
-                            .map(|n| n.to_string_lossy().to_ascii_lowercase() == "cm93obj.dic")
-                            .unwrap_or(false) =>
-                {
-                    return path.parent().map(Path::to_path_buf);
-                }
-                _ => {}
-            }
-        }
-    }
-    None
 }

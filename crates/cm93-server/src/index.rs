@@ -5,7 +5,7 @@
 //! scanning every file. The server inverts the batch pipeline: instead of
 //! "for this cell, which tiles", it asks "for this tile, which cells".
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use cm93_decode::{CellLoad, load_cell};
 use cm93_tile::GeoBounds;
@@ -152,40 +152,6 @@ impl CellIndex {
     pub fn is_empty(&self) -> bool {
         self.count == 0
     }
-}
-
-/// Discover CM93 cell files under `root` (single uppercase scale-band
-/// extensions `.A`..=`.Z`). A trimmed copy of the CLI discovery, kept here so
-/// the server crate doesn't depend on the CLI binary.
-pub fn discover_cells(root: &Path) -> Vec<PathBuf> {
-    let mut cells = Vec::new();
-    if root.is_file() {
-        cells.push(root.to_path_buf());
-        return cells;
-    }
-    let mut stack = vec![root.to_path_buf()];
-    while let Some(dir) = stack.pop() {
-        let Ok(entries) = std::fs::read_dir(&dir) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            match entry.file_type() {
-                Ok(ft) if ft.is_dir() => stack.push(path),
-                Ok(ft) if ft.is_file() => {
-                    if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
-                        let b = ext.as_bytes();
-                        if b.len() == 1 && b[0].is_ascii_uppercase() {
-                            cells.push(path);
-                        }
-                    }
-                }
-                _ => {}
-            }
-        }
-    }
-    cells.sort();
-    cells
 }
 
 #[cfg(test)]

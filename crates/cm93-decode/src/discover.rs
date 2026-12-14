@@ -1,7 +1,7 @@
 //! Cell and dictionary discovery.
 //!
 //! Ports `DiscoverCells`, `IsCellFile`, and `DiscoverDictionary` from the C++
-//! `main.cpp`. Cell files are recognized by extension; the dictionary is the
+//! `main.cpp`, shared by the CLI and the server. Cell files are recognized by extension; the dictionary is the
 //! directory containing `CM93OBJ.DIC`.
 
 use std::path::{Path, PathBuf};

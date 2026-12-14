@@ -128,7 +128,7 @@ fn real_state() -> Option<Arc<AppState>> {
     if !dictionary.load(&dict_dir) {
         return None;
     }
-    let cells = cm93_server::index::discover_cells(&dict_dir);
+    let cells = cm93_decode::discover_cells(&dict_dir);
     let ctx = RenderContext {
         index: CellIndex::build(&cells),
         dictionary,

@@ -4,8 +4,6 @@
 //! subcommands, wiring decode → normalize → tile → MBTiles. The `--dictionary`
 //! is discovered automatically when not given.
 
-mod discover;
-
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -18,7 +16,7 @@ use cm93_mbtiles::{MbtilesOptions, MbtilesWriter};
 use cm93_normalize::{FeatureNormalizer, GeometryType};
 use cm93_tile::{BinningOptions, TileOptions, tile_features};
 
-use discover::{discover_cells, discover_dictionary};
+use cm93_decode::{discover_cells, discover_dictionary};
 
 #[derive(Parser)]
 #[command(name = "cm93", version, about = "CM93 vector chart tiler")]

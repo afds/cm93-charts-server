@@ -15,11 +15,13 @@
 
 pub mod cell;
 pub mod dictionary;
+pub mod discover;
 pub mod types;
 pub mod xor;
 
 pub use cell::{CellError, CellLoad, TruncationReason, load_cell, parse_cell};
 pub use dictionary::Dictionary;
+pub use discover::{discover_cells, discover_dictionary, is_cell_file};
 pub use types::{
     BoundingBox, Cell, Feature, FeatureGeometryRef, Header, Point2D, Point3D, Point3DRecord,
     VectorRecord,
