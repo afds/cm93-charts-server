@@ -12,7 +12,7 @@
 //! where cells overlap, the server's merged tile is the richer (and arguably
 //! more correct) result. The parity test compares on single-cell coverage.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -25,25 +25,32 @@ use flate2::write::GzEncoder;
 
 use crate::index::CellIndex;
 
-/// A bounded cache of normalized features per cell path. Eviction is a simple
-/// clear-when-full policy (the design's LRU is an optimization; this keeps the
-/// memory bound without extra deps). Keyed by absolute cell path.
+/// A bounded cache of normalized features per cell path, evicting the oldest
+/// inserted cell when full. Keyed by cell path.
+// shortcut: FIFO by cell count, not LRU by bytes; upgrade if dense cells blow
+// the RAM budget or hot cells get evicted while panning (design §9.1).
 pub struct CellCache {
-    map: Mutex<HashMap<PathBuf, Arc<Vec<NormalizedFeature>>>>,
+    inner: Mutex<CacheInner>,
     capacity: usize,
+}
+
+#[derive(Default)]
+struct CacheInner {
+    map: HashMap<PathBuf, Arc<Vec<NormalizedFeature>>>,
+    order: VecDeque<PathBuf>,
 }
 
 impl CellCache {
     pub fn new(capacity: usize) -> Self {
         CellCache {
-            map: Mutex::new(HashMap::new()),
+            inner: Mutex::default(),
             capacity: capacity.max(1),
         }
     }
 
     /// Get the normalized features for a cell, decoding+normalizing on miss.
     fn get_or_load(&self, path: &PathBuf, dict: &Dictionary) -> Arc<Vec<NormalizedFeature>> {
-        if let Some(hit) = self.map.lock().unwrap().get(path).cloned() {
+        if let Some(hit) = self.inner.lock().unwrap().map.get(path).cloned() {
             return hit;
         }
 
@@ -68,13 +75,19 @@ impl CellCache {
         };
         let arc = Arc::new(features);
 
-        let mut map = self.map.lock().unwrap();
-        // Crude bound: clear when over capacity. The double-decode window is
-        // acceptable at this scale (see design §10.3).
-        if map.len() >= self.capacity {
-            map.clear();
+        // Another request may have loaded the same cell meanwhile; keep the
+        // first copy. The double-decode window is acceptable (design §10.3).
+        let mut inner = self.inner.lock().unwrap();
+        if let Some(existing) = inner.map.get(path) {
+            return existing.clone();
         }
-        map.entry(path.clone()).or_insert_with(|| arc.clone());
+        if inner.map.len() >= self.capacity
+            && let Some(oldest) = inner.order.pop_front()
+        {
+            inner.map.remove(&oldest);
+        }
+        inner.order.push_back(path.clone());
+        inner.map.insert(path.clone(), arc.clone());
         arc
     }
 }
@@ -157,4 +170,26 @@ fn gzip(payload: &[u8]) -> Vec<u8> {
     let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
     encoder.write_all(payload).expect("gzip write");
     encoder.finish().expect("gzip finish")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cache_evicts_oldest_cell_only() {
+        let cache = CellCache::new(2);
+        let dict = Dictionary::default();
+        // Missing files load as empty feature lists, which is enough here.
+        let [a, b, c] = ["a.A", "b.A", "c.A"].map(PathBuf::from);
+        let first_a = cache.get_or_load(&a, &dict);
+        cache.get_or_load(&b, &dict);
+        cache.get_or_load(&c, &dict); // evicts a, keeps b
+        let inner = cache.inner.lock().unwrap();
+        assert!(!inner.map.contains_key(&a));
+        assert!(inner.map.contains_key(&b) && inner.map.contains_key(&c));
+        assert_eq!(inner.order.len(), 2);
+        drop(inner);
+        assert!(!Arc::ptr_eq(&first_a, &cache.get_or_load(&a, &dict)));
+    }
 }

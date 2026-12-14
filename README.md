@@ -236,8 +236,8 @@ The expensive part of rendering is turning a cell file into normalized features
 (read → XOR-decode → parse → normalize). The server caches that result per cell
 so repeated requests in the same area reuse it. `--cell-cache N` (default 256)
 is **how many decoded cells to keep in memory**. Larger = fewer re-decodes when
-panning, more RAM. The current eviction is a crude clear-when-full bound counting
-*cells* (not bytes); a byte-budgeted LRU is planned (design §9.1).
+panning, more RAM. When full, the oldest-loaded cell is evicted (FIFO, counting
+*cells*, not bytes); a byte-budgeted LRU is planned (design §9.1).
 
 ### The `/style.json` style
 
