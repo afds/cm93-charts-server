@@ -23,6 +23,7 @@
 //!   a single bad index does not abort the cell here.
 
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 
 use crate::types::{
@@ -200,14 +201,35 @@ pub fn load_cell(path: &Path) -> Result<CellLoad> {
     parse_cell(&decoded)
 }
 
-/// Parse an already-decoded cell buffer. Exposed for tests that build synthetic
-/// cells directly. `file_size` is the buffer length, used for the prolog check.
-pub fn parse_cell(decoded: &[u8]) -> Result<CellLoad> {
-    let file_size = decoded.len() as u64;
-    let mut cur = Cursor::new(decoded);
+/// Read only a cell's geographic bounds `[lon_min, lat_min, lon_max, lat_max]`
+/// from its header, without decoding the records. Applies the same prolog
+/// check as [`parse_cell`]; record-level corruption is only found by
+/// [`load_cell`].
+pub fn load_bounds(path: &Path) -> Result<[f64; 4]> {
+    let open_err = |source| CellError::Open {
+        path: path.display().to_string(),
+        source,
+    };
+    let file = fs::File::open(path).map_err(open_err)?;
+    let file_size = file.metadata().map_err(open_err)?.len();
+    // Prolog (10 bytes) + the four bound doubles; a shorter file underflows below.
+    let mut head = Vec::with_capacity(42);
+    file.take(42).read_to_end(&mut head).map_err(open_err)?;
+    xor::decode_buffer(&mut head);
 
-    // --- Prolog: word0 (u16) + table1 (i32) + table2 (i32) must equal the
-    // file size. This is the cheap corruption gate the C++ applies first.
+    let mut cur = Cursor::new(&head);
+    check_prolog(&mut cur, file_size)?;
+    Ok([
+        cur.read_f64("header lon_min")?,
+        cur.read_f64("header lat_min")?,
+        cur.read_f64("header lon_max")?,
+        cur.read_f64("header lat_max")?,
+    ])
+}
+
+/// Prolog: word0 (u16) + table1 (i32) + table2 (i32) must equal the file size.
+/// This is the cheap corruption gate the C++ applies first.
+fn check_prolog(cur: &mut Cursor, file_size: u64) -> Result<()> {
     let prolog_word0 = cur.read_u16("prolog word0")?;
     let prolog_table1 = cur.read_i32("prolog table1 length")?;
     let prolog_table2 = cur.read_i32("prolog table2 length")?;
@@ -217,6 +239,16 @@ pub fn parse_cell(decoded: &[u8]) -> Result<CellLoad> {
             "Prolog length mismatch: header sum {header_sum} does not match file size {file_size}"
         )));
     }
+    Ok(())
+}
+
+/// Parse an already-decoded cell buffer. Exposed for tests that build synthetic
+/// cells directly. `file_size` is the buffer length, used for the prolog check.
+pub fn parse_cell(decoded: &[u8]) -> Result<CellLoad> {
+    let file_size = decoded.len() as u64;
+    let mut cur = Cursor::new(decoded);
+
+    check_prolog(&mut cur, file_size)?;
 
     let mut cell = Cell::default();
 
@@ -529,6 +561,26 @@ mod tests {
         let cell = load.into_cell();
         assert_eq!(cell.features.len(), 0);
         assert_eq!(cell.vector_records.len(), 0);
+    }
+
+    #[test]
+    fn load_bounds_matches_full_parse() {
+        let mut body = zero_header_body();
+        for (i, v) in [-1.5f64, 2.25, 3.0, 4.75].iter().enumerate() {
+            body[i * 8..i * 8 + 8].copy_from_slice(&v.to_le_bytes());
+        }
+        let mut cell = with_prolog(body);
+        let h = parse_cell(&cell).unwrap().into_cell().header;
+        let path = std::env::temp_dir().join(format!("cm93-bounds-{}.A", std::process::id()));
+        crate::xor::encode_buffer(&mut cell);
+        std::fs::write(&path, &cell).unwrap();
+        let bounds = load_bounds(&path);
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(
+            bounds.unwrap(),
+            [h.lon_min, h.lat_min, h.lon_max, h.lat_max]
+        );
+        assert_eq!(h.lon_min, -1.5);
     }
 
     #[test]

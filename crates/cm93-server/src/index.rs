@@ -7,7 +7,7 @@
 
 use std::path::PathBuf;
 
-use cm93_decode::{CellLoad, load_cell};
+use cm93_decode::load_bounds;
 use cm93_tile::GeoBounds;
 use rstar::{AABB, RTree, RTreeObject};
 
@@ -68,21 +68,18 @@ pub struct CellIndex {
 }
 
 impl CellIndex {
-    /// Build the index by reading each cell's header for its bounds. Cells that
-    /// fail to load are skipped. `paths` typically comes from cell discovery.
+    /// Build the index by reading each cell's header for its bounds. Cells whose
+    /// header fails to read are skipped. `paths` typically comes from cell discovery.
     pub fn build(paths: &[PathBuf]) -> Self {
         let mut entries = Vec::with_capacity(paths.len());
         for path in paths {
-            // Only the header is needed, but loading the whole cell is simple
-            // and the index is built once at startup.
-            let cell = match load_cell(path) {
-                Ok(CellLoad::Complete(c)) | Ok(CellLoad::Truncated { cell: c, .. }) => c,
+            let [west, south, east, north] = match load_bounds(path) {
+                Ok(b) => b,
                 Err(e) => {
                     eprintln!("warning: skipping {}: {e}", path.display());
                     continue;
                 }
             };
-            let h = &cell.header;
             let band = path
                 .extension()
                 .and_then(|e| e.to_str())
@@ -91,10 +88,10 @@ impl CellIndex {
             entries.push(CellEntry {
                 path: path.clone(),
                 band,
-                west: h.lon_min,
-                south: h.lat_min,
-                east: h.lon_max,
-                north: h.lat_max,
+                west,
+                south,
+                east,
+                north,
             });
         }
         let count = entries.len();

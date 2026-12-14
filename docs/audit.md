@@ -14,5 +14,5 @@ hitting `cm93-server`, ~30k cells on disk. Each item is fixed in its own commit
 | 6 | Every tile request deep-copied all features of every overlapping cell | fixed — features borrowed, no copy |
 | 7 | Cell cache cleared *entirely* when full → re-decode storms while panning | fixed — FIFO, one cell at a time |
 | 8 | Real-chart parity tests never run in CI | partly fixed — CM93 is proprietary, so CI cannot carry a fixture; `make test` used a relative path that made the real-chart tests silently skip, now absolute |
-| 9 | Index build decoded every full cell just to read its header bounds | open |
+| 9 | Index build decoded every full cell just to read its header bounds | fixed — `load_bounds` reads 42 bytes per cell; startup 8.0 s → 0.32 s on cm93_2015 |
 | 10 | `REPLACE_ME` repository placeholder, README links to a sibling checkout, unused deps | open |

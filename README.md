@@ -37,7 +37,7 @@ make serve      # run the tile server against ./charts on 0.0.0.0:8080
 ```
 
 `make serve` prints a `listening on …` line once it has indexed the dataset
-(a few seconds for ~30k cells). Override any setting on the command line:
+(about 0.3 s for ~30k cells). Override any setting on the command line:
 
 ```bash
 make serve LISTEN=0.0.0.0:9000 MAXZOOM=14 CELLCACHE=2000
