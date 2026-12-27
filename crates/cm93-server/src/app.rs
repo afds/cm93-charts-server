@@ -15,8 +15,7 @@ use axum::{
     routing::get,
 };
 use cm93_decode::Dictionary;
-use cm93_normalize::NormalizedFeature;
-use cm93_tile::determine_layer_name;
+use cm93_normalize::opencpn::{is_named_by_text, s57_class, s57_object_code};
 use serde_json::{Value, json};
 use tower_http::cors::{Any, CorsLayer};
 
@@ -151,31 +150,35 @@ async fn tilejson(headers: HeaderMap, State(state): State<Arc<AppState>>) -> imp
     }))
 }
 
-/// TileJSON `vector_layers`: each layer the tiler can emit for this dictionary,
+/// TileJSON `vector_layers`: each layer the server can emit for this dictionary,
 /// with its attributes. A layer is listed whether or not any cell uses it.
 fn vector_layers(dictionary: &Dictionary) -> Vec<Value> {
-    let mut layers: BTreeMap<String, BTreeMap<&str, &str>> = BTreeMap::new();
+    let mut layers: BTreeMap<&str, BTreeMap<&str, &str>> = BTreeMap::new();
     for (class_name, attributes) in dictionary.classes() {
-        let layer = determine_layer_name(&NormalizedFeature {
-            class_name: class_name.to_string(),
-            ..NormalizedFeature::default()
-        });
-        let fields = layers.entry(layer).or_default();
-        if class_name == "SOUNDG" {
+        let class = s57_class(class_name);
+        let fields = layers.entry(class).or_default();
+        if class == "SOUNDG" {
             fields.insert("DEPTH", "Number");
+        }
+        if s57_object_code(class).is_some() {
+            fields.insert("OBJL", "Number");
         }
         for attribute in attributes {
             // Matches what `FeatureNormalizer::opencpn` decodes to.
-            if attribute == "COLMAR" {
-                fields.insert("COLOUR", "String");
-                continue;
-            }
-            let field_type = match dictionary.attribute_type_by_name(attribute) {
-                'B' | 'I' | 'G' | 'W' | 'R' => "Number",
-                'S' | 'C' | 'L' => "String",
-                _ => "Binary",
+            let (name, field_type) = match attribute.as_str() {
+                "COLMAR" => ("COLOUR", "String"),
+                "OBJNAM" if is_named_by_text(class) => continue,
+                name @ ("QUASOU" | "CATLIT") => (name, "String"),
+                name => (
+                    name,
+                    match dictionary.attribute_type_by_name(name) {
+                        'B' | 'I' | 'G' | 'W' | 'R' => "Number",
+                        'S' | 'C' | 'L' => "String",
+                        _ => "Binary",
+                    },
+                ),
             };
-            fields.insert(attribute, field_type);
+            fields.insert(name, field_type);
         }
     }
     layers

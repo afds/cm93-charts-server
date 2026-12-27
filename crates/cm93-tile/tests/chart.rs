@@ -97,7 +97,7 @@ fn line_is_cut_at_the_edge_not_bent() {
     // Climbs from (-0.5, 0) to (0.5, 1): crosses the left edge at y = 0.5.
     let coast = feature("COALNE", Geometry::Line(line(&[(-0.5, 0.0), (0.5, 1.0)])));
     let tile = encode_chart_tile(TILE, [band(vec![coast])]).unwrap();
-    let paths = paths(&layer(&tile, "coastlines")[0]);
+    let paths = paths(&layer(&tile, "COALNE")[0]);
     let (x, y) = paths[0][0];
     assert!((-64..=0).contains(&x), "starts in the margin, got {x}");
     assert!((y - x - 2048).abs() <= 1, "still on the line: ({x}, {y})");
@@ -108,7 +108,7 @@ fn line_leaving_and_returning_becomes_two() {
     let coast = line(&[(0.5, 0.2), (1.5, 0.2), (1.5, 0.8), (0.5, 0.8)]);
     let coast = feature("COALNE", Geometry::Line(coast));
     let tile = encode_chart_tile(TILE, [band(vec![coast])]).unwrap();
-    assert_eq!(paths(&layer(&tile, "coastlines")[0]).len(), 2);
+    assert_eq!(paths(&layer(&tile, "COALNE")[0]).len(), 2);
 }
 
 #[test]
@@ -126,7 +126,7 @@ fn hole_lands_where_it_was_charted() {
     ];
     let depth = feature("DEPARE", Geometry::Polygon(Polygon { rings }));
     let tile = encode_chart_tile(TILE, [band(vec![depth])]).unwrap();
-    let rings = paths(&layer(&tile, "depth_areas")[0]);
+    let rings = paths(&layer(&tile, "DEPARE")[0]);
     assert_eq!(rings.len(), 2);
     assert!(area(&rings[0]) > 0.0, "exterior first, positive area");
     assert!(area(&rings[1]) < 0.0, "hole has negative area");
@@ -143,10 +143,10 @@ fn coarser_band_fills_only_what_the_finer_one_leaves() {
     let coarse = band(vec![square("LNDARE", -0.5, -0.5, 1.5, 1.5)]);
     let tile = encode_chart_tile(TILE, [fine, coarse]).unwrap();
 
-    let lefts = layer(&tile, "land_areas").iter().flat_map(paths).flatten();
+    let lefts = layer(&tile, "LNDARE").iter().flat_map(paths).flatten();
     assert_eq!(lefts.map(|p| p.0).min(), Some(2048), "land over fine water");
     // Together they cover the tile and its margin exactly once.
-    let total = drawn_area(&tile, "depth_areas") + drawn_area(&tile, "land_areas");
+    let total = drawn_area(&tile, "DEPARE") + drawn_area(&tile, "LNDARE");
     assert!(
         (total - (4224.0f64 / 4096.0).powi(2)).abs() < 1e-9,
         "{total}"
@@ -163,9 +163,9 @@ fn coarser_points_and_lines_stay_out_of_the_finer_area() {
     ]);
     let tile = encode_chart_tile(TILE, [fine, coarse]).unwrap();
 
-    let soundings: Vec<_> = layer(&tile, "soundings").iter().map(paths).collect();
+    let soundings: Vec<_> = layer(&tile, "SOUNDG").iter().map(paths).collect();
     assert_eq!(soundings, [vec![vec![(3072, 2048)]]]);
-    let mut contour = paths(&layer(&tile, "depth_contours")[0]).remove(0);
+    let mut contour = paths(&layer(&tile, "DEPCNT")[0]).remove(0);
     contour.sort();
     assert_eq!((contour[0].0, contour.last().unwrap().0), (2048, 3686));
 }
@@ -175,8 +175,8 @@ fn a_band_without_fills_still_draws_over_the_coarser_one() {
     let fine = band(vec![feature("BOYLAT", Geometry::Point(at(0.5, 0.5)))]);
     let coarse = band(vec![square("DEPARE", -0.5, -0.5, 1.5, 1.5)]);
     let tile = encode_chart_tile(TILE, [fine, coarse]).unwrap();
-    assert_eq!(layer(&tile, "lateral_buoys").len(), 1);
-    assert_eq!(layer(&tile, "depth_areas").len(), 1);
+    assert_eq!(layer(&tile, "BOYLAT").len(), 1);
+    assert_eq!(layer(&tile, "DEPARE").len(), 1);
 }
 
 #[test]
@@ -209,7 +209,7 @@ fn feature_across_the_antimeridian_reaches_both_sides() {
     assert!(encode_chart_tile(east, [area()]).is_some());
     let west = TileCoordinate { z: 2, x: 0, y: 1 };
     let tile = encode_chart_tile(west, [area()]).unwrap();
-    let ring = &paths(&layer(&tile, "depth_areas")[0])[0];
+    let ring = &paths(&layer(&tile, "DEPARE")[0])[0];
     assert_eq!(ring.iter().map(|p| p.0).max(), Some(455), "10° of 90°");
 }
 
@@ -229,5 +229,5 @@ fn a_huge_area_still_covers_a_high_zoom_tile() {
     };
     let area = band(vec![square("LNDARE", 0.0, 0.0, 1.0, 1.0)]);
     let tile = encode_chart_tile(tile, [area]).unwrap();
-    assert!((drawn_area(&tile, "land_areas") - (4224.0f64 / 4096.0).powi(2)).abs() < 1e-9);
+    assert!((drawn_area(&tile, "LNDARE") - (4224.0f64 / 4096.0).powi(2)).abs() < 1e-9);
 }

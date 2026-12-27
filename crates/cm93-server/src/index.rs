@@ -19,19 +19,19 @@ const BANDS_COARSE_TO_FINE: [char; 8] = ['Z', 'A', 'B', 'C', 'D', 'E', 'F', 'G']
 
 /// The scale band(s) to use for a Web Mercator `zoom`, most-preferred first.
 ///
-/// The first entry is the band whose nominal scale best fits the zoom; the rest
-/// are progressively coarser fallbacks (so a tile with no fine-band coverage
-/// still draws from a coarser band rather than going blank). Measured cell
-/// spans: Z 40°, A 20°, B 10°, C 4°, D 1°, E 0.33°, F 0.33°, G 0.33°.
+/// The first entry is the band OpenCPN shows at that zoom's scale (its
+/// `scale_breaks`, for 256-pixel tiles at about 55° latitude); the rest are
+/// progressively coarser fallbacks. It depends on the zoom alone, so that
+/// neighbouring tiles always agree.
 fn band_preference(zoom: u32) -> Vec<char> {
     let preferred = match zoom {
-        0..=2 => 'Z',
-        3..=4 => 'A',
-        5..=6 => 'B',
-        7..=8 => 'C',
-        9..=10 => 'D',
-        11..=12 => 'E',
-        13 => 'F',
+        0..=5 => 'Z',
+        6..=8 => 'A',
+        9 => 'B',
+        10 => 'C',
+        11..=12 => 'D',
+        13..=14 => 'E',
+        15 => 'F',
         _ => 'G',
     };
     // preferred, then everything coarser than it (fine→ nothing finer as fallback).
@@ -186,20 +186,14 @@ mod tests {
 
     #[test]
     fn preferred_band_matches_zoom_tier() {
-        assert_eq!(band_preference(0)[0], 'Z');
-        assert_eq!(band_preference(4)[0], 'A');
-        assert_eq!(band_preference(6)[0], 'B');
-        assert_eq!(band_preference(8)[0], 'C');
-        assert_eq!(band_preference(10)[0], 'D');
-        assert_eq!(band_preference(12)[0], 'E');
-        assert_eq!(band_preference(13)[0], 'F');
-        assert_eq!(band_preference(16)[0], 'G');
+        let bands: String = (4..=17).map(|z| band_preference(z)[0]).collect();
+        assert_eq!(bands, "ZZAAABCDDEEFGG");
     }
 
     #[test]
     fn fallbacks_are_progressively_coarser() {
-        // z12 prefers E, then falls back D, C, B, A, Z (fine→coarse), never finer.
-        assert_eq!(band_preference(12), vec!['E', 'D', 'C', 'B', 'A', 'Z']);
+        // z13 prefers E, then falls back D, C, B, A, Z (fine→coarse), never finer.
+        assert_eq!(band_preference(13), vec!['E', 'D', 'C', 'B', 'A', 'Z']);
         // z0 only has Z.
         assert_eq!(band_preference(0), vec!['Z']);
         // The finest tier still lists every coarser band as fallback.

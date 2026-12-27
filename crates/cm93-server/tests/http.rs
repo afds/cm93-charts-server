@@ -244,10 +244,10 @@ async fn tilejson_lists_vector_layers_from_the_dictionary() {
     assert_eq!(
         json["vector_layers"],
         serde_json::json!([
-            { "id": "depth_areas", "fields": { "DRVAL1": "Number", "OBJNAM": "String" } },
-            { "id": "lateral_buoys", "fields": { "CATLAM": "Number", "COLOUR": "String" } },
-            { "id": "oddity", "fields": { "OBJNAM": "String" } },
-            { "id": "soundings", "fields": { "DEPTH": "Number", "OBJNAM": "String" } },
+            { "id": "BOYLAT", "fields": { "CATLAM": "Number", "COLOUR": "String" } },
+            { "id": "DEPARE", "fields": { "DRVAL1": "Number", "OBJL": "Number", "OBJNAM": "String" } },
+            { "id": "ODDITY", "fields": { "OBJNAM": "String" } },
+            { "id": "SOUNDG", "fields": { "DEPTH": "Number", "OBJNAM": "String" } },
         ])
     );
 }
@@ -335,5 +335,5 @@ async fn uncharted_part_of_a_fine_band_is_filled_from_coarser_ones() {
     };
     let pbf = render_tile_pbf(&state.ctx, 13, 4656, 2400).expect("tile is charted");
     let tile = Tile::decode(pbf.as_slice()).unwrap();
-    assert!(tile.layers.iter().any(|l| l.name == "depth_areas"));
+    assert!(tile.layers.iter().any(|l| l.name == "DEPARE"));
 }

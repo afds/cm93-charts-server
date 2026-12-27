@@ -9,6 +9,9 @@
 //! only add what lies in the area no finer band covers. A band covers the area
 //! of its land and water polygons ([`FILL_CLASSES`]), which together make up
 //! what CM93 says the band charts (`_m_sor`).
+//!
+//! Layers are named by S-57 object class (`DEPARE`, `BOYLAT`), which is what
+//! Freeboard-SK's S-52 renderer looks for.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -25,7 +28,6 @@ use crate::geometry::{
 };
 use crate::index::TileCoordinate;
 use crate::layer::{TileLayerFeature, build_tile_layer};
-use crate::layer_map::determine_layer_name;
 use crate::vector_tile::{Tile, tile::GeomType};
 
 /// Tile grid size (the MVT default).
@@ -35,7 +37,7 @@ const MARGIN: i32 = 64;
 /// The tile with its margin, as `[min_x, min_y, max_x, max_y]`.
 const WHOLE_TILE: [i32; 4] = [-MARGIN, -MARGIN, EXTENT + MARGIN, EXTENT + MARGIN];
 /// Classes whose polygons mark an area as charted by a band.
-const FILL_CLASSES: [&str; 4] = ["DEPARE", "DRGARE", "LNDARE", "ITDARE"];
+const FILL_CLASSES: [&str; 3] = ["DEPARE", "DRGARE", "LNDARE"];
 
 /// A point in Web Mercator, as a fraction of the world's width. `x` leaves
 /// `0..1` where a feature continues across the antimeridian.
@@ -55,6 +57,7 @@ enum WorldGeometry {
 /// A feature projected once, so that rendering a tile only has to scale it.
 #[derive(Debug)]
 pub struct ChartFeature {
+    /// The class name. S-52 renderers find their rules by it.
     layer: String,
     attributes: Vec<Attribute>,
     geometry: WorldGeometry,
@@ -69,7 +72,6 @@ pub struct ChartFeature {
 impl ChartFeature {
     /// Project a normalized feature; `None` when it has no geometry.
     pub fn new(feature: NormalizedFeature) -> Option<Self> {
-        let layer = determine_layer_name(&feature);
         let name = &feature.class_name;
         let fills = FILL_CLASSES.contains(&name.as_str());
         let drawable = !(name.is_empty()
@@ -107,7 +109,11 @@ impl ChartFeature {
         }
 
         Some(ChartFeature {
-            layer,
+            layer: if feature.class_name.is_empty() {
+                feature.class_code
+            } else {
+                feature.class_name
+            },
             attributes: feature.attributes,
             geometry,
             bounds,

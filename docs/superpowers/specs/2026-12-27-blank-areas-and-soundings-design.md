@@ -1,7 +1,9 @@
 # Blank areas and depth soundings
 
-Status: built 2026-12-27 with the proposed picks. Left to check: QGIS, and depths
-against OpenCPN.
+Status: built 2026-12-27 with the proposed picks. Checked in
+QGIS 4.4 and MapLibre 5. Left to check: depths against OpenCPN.
+
+Layers were renamed to S-57 classes afterwards (`depth_areas` is now `DEPARE`).
 
 The assumption under approach C was checked first and holds. CM93 names its
 coverage outlines `_m_sor`, not `M_COVR`. In sampled cells of every band the land

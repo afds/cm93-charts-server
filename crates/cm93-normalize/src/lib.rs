@@ -13,6 +13,7 @@
 
 mod attributes;
 mod geometry;
+pub mod opencpn;
 mod types;
 
 pub use types::{
@@ -36,7 +37,8 @@ pub struct Options {
     pub drop_empty_geometry: bool,
     /// Read the data the way OpenCPN does instead of matching the C++ tiler
     /// byte for byte: one point per sounding with a `DEPTH` in metres, enum
-    /// values kept as numbers, and `COLMAR` translated to an S-57 `COLOUR`.
+    /// values kept as numbers, `COLMAR` translated to an S-57 `COLOUR`, and
+    /// the class and attribute changes in [`opencpn`].
     pub opencpn: bool,
 }
 
@@ -187,6 +189,9 @@ impl FeatureNormalizer {
                 continue;
             }
 
+            if self.options.opencpn {
+                opencpn::adapt(&mut normalized);
+            }
             if self.options.opencpn && geometry_kind == 8 {
                 push_soundings(cell, feature, normalized, &mut result.features);
             } else {

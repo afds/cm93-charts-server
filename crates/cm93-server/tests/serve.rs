@@ -5,7 +5,6 @@
 //! as OpenCPN does, so its bytes differ from the batch tiles (which match the
 //! C++). For a single cell it must still draw the same features.
 
-use std::collections::BTreeMap;
 use std::io::Read;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -108,32 +107,23 @@ fn render_core_draws_what_the_batch_does_for_single_cell() {
     let (batch_tiles, _w) = tile_features(&features, &options);
     assert!(!batch_tiles.is_empty(), "expected some batch tiles");
 
-    // Layer → feature count. Soundings are left out: the batch keeps only the
-    // first one of each group.
-    let counts = |tile: &Tile| -> BTreeMap<String, usize> {
+    // Features in a tile. Soundings are left out: the batch keeps only the first
+    // one of each group.
+    let count = |tile: &Tile| -> usize {
         tile.layers
             .iter()
-            .filter(|l| l.name != "soundings")
-            .map(|l| (l.name.clone(), l.features.len()))
-            .collect()
+            .filter(|l| l.name != "soundings" && l.name != "SOUNDG")
+            .map(|l| l.features.len())
+            .sum()
     };
     let (mut served_total, mut batch_total) = (0, 0);
     for rendered in &batch_tiles {
         let c = rendered.coordinate;
-        let batch = counts(&rendered.tile);
-        batch_total += batch.values().sum::<usize>();
+        batch_total += count(&rendered.tile);
         // The batch also emits tiles a feature's bounding box touches but the
         // feature itself does not.
-        let Some(served) = render_tile_pbf(&ctx, c.z, c.x, c.y) else {
-            continue;
-        };
-        for (layer, count) in counts(&Tile::decode(served.as_slice()).unwrap()) {
-            // The margin around a tile adds a few features beyond its edge.
-            served_total += count;
-            assert!(
-                batch.contains_key(&layer) || count < 10,
-                "{layer} only in served {c:?}"
-            );
+        if let Some(served) = render_tile_pbf(&ctx, c.z, c.x, c.y) {
+            served_total += count(&Tile::decode(served.as_slice()).unwrap());
         }
     }
     eprintln!("[ok] served {served_total} features, batch {batch_total}");

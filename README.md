@@ -186,8 +186,8 @@ CM93 ships overlapping coverage at multiple **scale bands** (Z/A/B/…/G, world
 overview → harbour detail; measured cell spans 40° down to ~0.33°). Drawing them
 all at once double- or triple-draws every coastline and sounding at slightly
 different fidelity. The server instead renders each place from a **single band**,
-chosen by zoom (z0–2→Z, 3–4→A, 5–6→B, 7–8→C, 9–10→D, 11–12→E, 13→F, 14+→G),
-and from coarser bands only where that one charts nothing.
+chosen by zoom as in OpenCPN (z0–5→Z, 6–8→A, 9→B, 10→C, 11–12→D, 13–14→E, 15→F,
+16+→G), and from coarser bands only where that one charts nothing.
 
 A cell's bounding box says little about what it charts: most of a harbour cell is
 usually empty. So tiles are **quilted**. The preferred band is drawn first, and
@@ -239,28 +239,38 @@ panning, more RAM. When full, the oldest-loaded cell is evicted (FIFO, counting
 
 These are vector tiles, not pre-rendered images — a client needs a style to draw
 them. The served style paints the real CM93 layer set: water shaded by charted
-depth (`depth_areas` / `DRVAL1`), land and built-up areas, coastlines and depth
-contours, plus rocks, buoys, beacons, and lights as point symbols. Soundings are
-labelled with their depth in metres; where labels collide the shallower one
-stays. The label font comes from this server too. It is intentionally minimal — a starting
-point, not full S-52 symbology.
+depth (`DEPARE` / `DRVAL1`), land and built-up areas, coastlines and depth
+contours, plus rocks, wrecks, buoys, beacons, and lights as point symbols.
+Soundings are labelled with their depth in metres; where labels collide the
+shallower one stays. The label font comes from this server too. It is
+intentionally minimal, for general MapLibre clients and QGIS; Freeboard-SK draws
+the tiles with its own S-52 symbols (see below).
 
 ### Using it with SignalK / Freeboard-SK
 
-CM93 tiles are vector (MVT/pbf), so use **`@signalk/charts-plugin`** (which
-supports online tile providers), not the MBTiles-only simple provider:
+Tile layers are named by S-57 class (`DEPARE`, `BOYLAT`, …) and attributes follow
+S-57, with the substitutions OpenCPN makes. Freeboard-SK therefore draws them
+with its own S-52 symbols, and its depth and layer settings apply.
 
 1. Install **Charts** (`@signalk/charts-plugin`) from the SignalK Appstore.
-2. Add an online chart pointing at this server. Use the **style URL**
-   `http://<host>:8080/style.json` if your client accepts a MapLibre style;
-   otherwise the XYZ tile template `http://<host>:8080/tiles/{z}/{x}/{y}.pbf`
-   (vector / `pbf` format), and supply the style separately.
+2. Add an **online chart provider** in its settings:
 
-Use the host the *browser* will reach (e.g. `localhost` when SignalK runs on the
-same machine, or the machine's IP/hostname otherwise) — that exact host flows
-through into the style's tile source, so it must be resolvable from the browser.
-Binding to `0.0.0.0` (the default) only sets which interfaces the server listens
-on; it never appears in advertised URLs.
+   | Setting | Value |
+   |---------|-------|
+   | Map source / server type | `S-57` |
+   | Format | `pbf` |
+   | URL | `http://<host>:8080/tiles/{z}/{x}/{y}.pbf` |
+   | Minimum / maximum zoom | `1` / `16` (the server's `--max-zoom`) |
+   | Proxy through signalk server | off |
+   | Vector Map Style | empty |
+
+`<host>` must be reachable from the *browser*, not just from the SignalK server.
+If SignalK is served over HTTPS, the browser blocks plain HTTP tiles: turn the
+proxy on, and **Cache proxied tiles** off.
+
+Freeboard's renderer does not draw area fill patterns, draws complex lines as
+plain dashes, and rounds soundings to whole metres until about zoom 15 (2.6 m
+reads 3).
 
 ### Differences from the batch CLI
 
@@ -269,6 +279,8 @@ instead, so its tiles differ:
 
 - every sounding is a point with a `DEPTH` in metres (the C++ keeps only the
   first of each group, without its depth);
+- layers are named by S-57 class, with OpenCPN's class and attribute changes
+  (`cm93_normalize::opencpn`);
 - `COLMAR` codes become an S-57 `COLOUR`, and enum value 1 stays a number;
 - geometry is cut at the tile edge, where the C++ moves outside vertices onto it;
 - inner polygon rings are placed as the MVT spec asks;

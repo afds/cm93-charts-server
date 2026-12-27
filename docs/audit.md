@@ -34,8 +34,8 @@ hid them. They are fixed in the server only; the CLI output is unchanged.
 | 17 | Tiles stayed blank where the preferred band has a cell but charts nothing | fixed — bands are quilted |
 | 18 | Cells crossing the antimeridian got a box around the rest of the world | fixed |
 | 19 | 8,124 cells exist in two editions; both were drawn | fixed — the newest is used |
-| 20 | Tile layers do not use S-57 names, so Freeboard's S-52 renderer cannot draw them | open |
-| 21 | Bands are finer per zoom than OpenCPN's scale thresholds | open |
+| 20 | Tile layers do not use S-57 names, so Freeboard's S-52 renderer cannot draw them | fixed — S-57 classes and OpenCPN's substitutions |
+| 21 | Bands are finer per zoom than OpenCPN's scale thresholds, which clutters overviews | fixed |
 | 22 | The cell cache is bounded by count, not bytes; tiles are not cached | open |
-| 23 | The style has no layer for wrecks, most buoys and beacons, or intertidal areas | open (see #20) |
+| 23 | The style has no layer for wrecks, most buoys and beacons, or intertidal areas | fixed — and an area without a depth now counts as drying, not deep |
 | 24 | `.xz` and lowercase-extension cells are ignored | open |
