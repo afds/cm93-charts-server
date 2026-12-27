@@ -294,6 +294,9 @@ instead, so its tiles differ:
 - `COLMAR` codes become an S-57 `COLOUR`, and enum value 1 stays a number;
 - geometry is cut at the tile edge, where the C++ moves outside vertices onto it;
 - inner polygon rings are placed as the MVT spec asks;
+- an aid without a name is labelled by its description (`INFORM`), as in OpenCPN,
+  but without what it merely looks like ("Metal", "Height: 8m"). The whole stays
+  in `INFORM`, and `_infnam` marks these aids;
 - scale bands are quilted (see above).
 
 `tests/serve.rs` checks that the server still draws what the batch does for a
