@@ -18,6 +18,9 @@ license = "Apache-2.0"
 # MVT / protobuf
 prost = "0.14"
 
+# Polygon clipping
+i_overlay = "9.5"
+
 # SQLite / MBTiles
 rusqlite = { version = "0.37", features = ["bundled"] }
 flate2 = "1.0"

@@ -26,20 +26,20 @@ use crate::style::build_style;
 /// Shared server state.
 pub struct AppState {
     pub ctx: RenderContext,
-    /// Fallback tile-URL template used only when a request carries no usable
-    /// `Host` header. Normal requests derive the URL from the request host so
-    /// the advertised tiles URL always points back at whatever address the
-    /// client actually reached (never the `0.0.0.0` bind wildcard).
-    pub tile_url_template: String,
+    /// Fallback server URL used only when a request carries no usable `Host`
+    /// header. Normal requests derive it from the request host so the
+    /// advertised URLs always point back at whatever address the client
+    /// actually reached (never the `0.0.0.0` bind wildcard).
+    pub base_url: String,
     pub min_zoom: u32,
     pub max_zoom: u32,
 }
 
-/// Build the XYZ tile-URL template to advertise, derived from the request's
-/// `Host` header (e.g. `http://localhost:8080/tiles/{z}/{x}/{y}.pbf`). Falls
-/// back to the configured template when no host is present. Honors
-/// `X-Forwarded-Proto` so the scheme is correct behind a TLS-terminating proxy.
-fn tiles_url_for_request(headers: &HeaderMap, fallback: &str) -> String {
+/// This server's URL as the client sees it, from the request's `Host` header
+/// (e.g. `http://localhost:8080`). Falls back to the configured one when no
+/// host is present. Honors `X-Forwarded-Proto` so the scheme is correct behind
+/// a TLS-terminating proxy.
+fn base_url_for_request(headers: &HeaderMap, fallback: &str) -> String {
     let host = headers
         .get(header::HOST)
         .and_then(|h| h.to_str().ok())
@@ -51,10 +51,14 @@ fn tiles_url_for_request(headers: &HeaderMap, fallback: &str) -> String {
                 .and_then(|h| h.to_str().ok())
                 .filter(|s| !s.is_empty())
                 .unwrap_or("http");
-            format!("{scheme}://{host}/tiles/{{z}}/{{x}}/{{y}}.pbf")
+            format!("{scheme}://{host}")
         }
         None => fallback.to_string(),
     }
+}
+
+fn tiles_url(base_url: &str) -> String {
+    format!("{base_url}/tiles/{{z}}/{{x}}/{{y}}.pbf")
 }
 
 /// Build the axum router with all routes wired to `state`.
@@ -75,6 +79,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/tiles/{z}/{x}/{y_ext}", get(xyz_tile))
         .route("/tilejson.json", get(tilejson))
         .route("/style.json", get(style))
+        .route("/fonts/{fontstack}/{range}", get(glyphs))
         .route("/healthz", get(healthz))
         .route("/readyz", get(readyz))
         .layer(cors)
@@ -133,12 +138,12 @@ async fn xyz_tile(
 
 /// `GET /tilejson.json` — TileJSON 3.0 metadata pointing at the XYZ endpoint.
 async fn tilejson(headers: HeaderMap, State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let tiles_url = tiles_url_for_request(&headers, &state.tile_url_template);
+    let base_url = base_url_for_request(&headers, &state.base_url);
     Json(json!({
         "tilejson": "3.0.0",
         "name": "cm93",
         "scheme": "xyz",
-        "tiles": [tiles_url],
+        "tiles": [tiles_url(&base_url)],
         "minzoom": state.min_zoom,
         "maxzoom": state.max_zoom,
         "bounds": [-180.0, -85.05112877980659, 180.0, 85.05112877980659],
@@ -156,11 +161,17 @@ fn vector_layers(dictionary: &Dictionary) -> Vec<Value> {
             ..NormalizedFeature::default()
         });
         let fields = layers.entry(layer).or_default();
+        if class_name == "SOUNDG" {
+            fields.insert("DEPTH", "Number");
+        }
         for attribute in attributes {
-            // Matches the value types `cm93-normalize` decodes to.
+            // Matches what `FeatureNormalizer::opencpn` decodes to.
+            if attribute == "COLMAR" {
+                fields.insert("COLOUR", "String");
+                continue;
+            }
             let field_type = match dictionary.attribute_type_by_name(attribute) {
-                'B' => "Number or Boolean",
-                'I' | 'G' | 'W' | 'R' => "Number",
+                'B' | 'I' | 'G' | 'W' | 'R' => "Number",
                 'S' | 'C' | 'L' => "String",
                 _ => "Binary",
             };
@@ -176,8 +187,31 @@ fn vector_layers(dictionary: &Dictionary) -> Vec<Value> {
 /// `GET /style.json` — a minimal MapLibre style referencing this server's
 /// tiles, so a client can load charts from a single URL.
 async fn style(headers: HeaderMap, State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let tiles_url = tiles_url_for_request(&headers, &state.tile_url_template);
-    Json(build_style(&tiles_url, state.min_zoom, state.max_zoom))
+    let base_url = base_url_for_request(&headers, &state.base_url);
+    Json(build_style(
+        &tiles_url(&base_url),
+        &format!("{base_url}/fonts/{{fontstack}}/{{range}}.pbf"),
+        state.min_zoom,
+        state.max_zoom,
+    ))
+}
+
+/// `GET /fonts/{fontstack}/{range}.pbf` — the label font. There is only one, so
+/// the font name is ignored: a client's own style still gets readable text.
+async fn glyphs(Path((_fontstack, range)): Path<(String, String)>) -> Response {
+    let bytes: &'static [u8] = match range.as_str() {
+        "0-255.pbf" => include_bytes!("../fonts/0-255.pbf"),
+        "256-511.pbf" => include_bytes!("../fonts/256-511.pbf"),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    (
+        [
+            (header::CONTENT_TYPE, "application/x-protobuf"),
+            (header::CACHE_CONTROL, "public, max-age=604800"),
+        ],
+        bytes,
+    )
+        .into_response()
 }
 
 /// `GET /healthz` — liveness.

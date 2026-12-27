@@ -30,9 +30,9 @@ fn depth_band(name: &str, colour: &str, filter: Value) -> Value {
 /// Build the full MapLibre style document.
 ///
 /// `tiles_url` is the absolute `{z}/{x}/{y}` template clients should fetch
-/// (e.g. `http://host:8080/tiles/{z}/{x}/{y}.pbf`); `min_zoom`/`max_zoom` bound
-/// the source.
-pub fn build_style(tiles_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
+/// (e.g. `http://host:8080/tiles/{z}/{x}/{y}.pbf`), `glyphs_url` the one for the
+/// label font; `min_zoom`/`max_zoom` bound the source.
+pub fn build_style(tiles_url: &str, glyphs_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
     // Palette: S-52 "day bright" convention — deep/safe water is near-white,
     // shoaling water gets progressively DARKER blue so shallows stand out
     // (this is the opposite of an intuitive "deep = dark" ramp).
@@ -50,6 +50,7 @@ pub fn build_style(tiles_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
     json!({
         "version": 8,
         "name": "CM93 minimal",
+        "glyphs": glyphs_url,
         "sources": {
             SOURCE: {
                 "type": "vector",
@@ -58,8 +59,6 @@ pub fn build_style(tiles_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
                 "maxzoom": max_zoom,
             }
         },
-        // No external glyphs/sprites needed — text & symbols are kept out of
-        // this minimal style so it renders with zero extra assets.
         "layers": [
             // Solid water backdrop so areas with no depth polygon still read as sea.
             {
@@ -151,14 +150,26 @@ pub fn build_style(tiles_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
                 "source-layer": "recommended_tracks",
                 "paint": { "line-color": "#b03060", "line-width": 1.0 }
             },
-            // Soundings & dangers as small circles (no glyphs required).
+            // Depths in metres. Where they collide the shallower one is kept.
             {
                 "id": "soundings",
-                "type": "circle",
+                "type": "symbol",
                 "source": SOURCE,
                 "source-layer": "soundings",
-                "paint": { "circle-radius": 1.2, "circle-color": "#3a5a78" }
+                "layout": {
+                    // A token, not an expression: older clients know only these.
+                    "text-field": "{DEPTH}",
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": 11,
+                    "symbol-sort-key": ["get", "DEPTH"]
+                },
+                "paint": {
+                    "text-color": "#3a5a78",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1
+                }
             },
+            // Dangers as small circles.
             {
                 "id": "underwater-rocks",
                 "type": "circle",
@@ -189,8 +200,8 @@ pub fn build_style(tiles_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
                     "circle-radius": 3.0,
                     "circle-color": [
                         "match", ["get", "COLOUR"],
-                        "3", "#1a7f1a",  // green
-                        "4", "#c01010",  // red
+                        "3", "#c01010",  // red
+                        "4", "#1a7f1a",  // green
                         "#d0b000"
                     ],
                     "circle-stroke-color": "#000000",
@@ -234,7 +245,7 @@ mod tests {
     /// its own layer with a literal colour. Shallower bands draw later (on top).
     #[test]
     fn depth_bands_are_separate_layers_with_literal_colours() {
-        let style = build_style("t", 0, 16);
+        let style = build_style("t", "g", 0, 16);
         let bands: Vec<(&str, &str)> = style["layers"]
             .as_array()
             .unwrap()

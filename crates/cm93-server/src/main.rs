@@ -39,14 +39,14 @@ async fn main() -> Result<()> {
     let cli = Cli::parse();
     let addr: SocketAddr = cli.listen.parse().context("invalid --listen address")?;
 
-    let tile_url_template = format!("http://{addr}/tiles/{{z}}/{{x}}/{{y}}.pbf");
+    let base_url = format!("http://{addr}");
     let state = build_state(ServerConfig {
         source: cli.source,
         dictionary_dir: cli.dictionary,
         min_zoom: cli.min_zoom,
         max_zoom: cli.max_zoom,
         cell_cache_capacity: cli.cell_cache,
-        tile_url_template,
+        base_url,
     })?;
 
     eprintln!(

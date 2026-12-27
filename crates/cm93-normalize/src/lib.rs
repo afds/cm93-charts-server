@@ -34,6 +34,10 @@ use geometry::{
 pub struct Options {
     pub include_related_object_indices: bool,
     pub drop_empty_geometry: bool,
+    /// Read the data the way OpenCPN does instead of matching the C++ tiler
+    /// byte for byte: one point per sounding with a `DEPTH` in metres, enum
+    /// values kept as numbers, and `COLMAR` translated to an S-57 `COLOUR`.
+    pub opencpn: bool,
 }
 
 impl Default for Options {
@@ -41,6 +45,7 @@ impl Default for Options {
         Options {
             include_related_object_indices: true,
             drop_empty_geometry: true,
+            opencpn: false,
         }
     }
 }
@@ -61,6 +66,14 @@ pub struct FeatureNormalizer {
 impl FeatureNormalizer {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// A normalizer with [`Options::opencpn`] on.
+    pub fn opencpn() -> Self {
+        Self::with_options(Options {
+            opencpn: true,
+            ..Options::default()
+        })
     }
 
     pub fn with_options(options: Options) -> Self {
@@ -154,6 +167,7 @@ impl FeatureNormalizer {
                     feature_index,
                     &mut result.warnings,
                     &mut normalized,
+                    self.options.opencpn,
                 );
             }
 
@@ -173,7 +187,11 @@ impl FeatureNormalizer {
                 continue;
             }
 
-            result.features.push(normalized);
+            if self.options.opencpn && geometry_kind == 8 {
+                push_soundings(cell, feature, normalized, &mut result.features);
+            } else {
+                result.features.push(normalized);
+            }
         }
 
         result
@@ -308,7 +326,7 @@ impl FeatureNormalizer {
             warn(warnings, feature_index, "3D point record is empty");
             return;
         };
-        if record.points.len() > 1 {
+        if record.points.len() > 1 && !self.options.opencpn {
             warn(
                 warnings,
                 feature_index,
@@ -319,5 +337,31 @@ impl FeatureNormalizer {
             );
         }
         normalized.geometry = Geometry::Point3D(transform_point3d(cell, *first));
+    }
+}
+
+/// Emit one point feature per sounding in `feature`'s group, each a copy of
+/// `template` with the depth in metres as `DEPTH`.
+fn push_soundings(
+    cell: &Cell,
+    feature: &cm93_decode::Feature,
+    template: NormalizedFeature,
+    features: &mut Vec<NormalizedFeature>,
+) {
+    let record = feature
+        .point3d_index
+        .and_then(|index| cell.point3d_records.get(index as usize));
+    for point in record.iter().flat_map(|r| &r.points) {
+        let position = transform_point3d(cell, *point);
+        let mut sounding = template.clone();
+        sounding.geometry = Geometry::Point(LonLat {
+            lon: position.lon,
+            lat: position.lat,
+        });
+        sounding.attributes.push(Attribute {
+            key: "DEPTH".to_string(),
+            value: AttributeValue::Real(position.height_m),
+        });
+        features.push(sounding);
     }
 }

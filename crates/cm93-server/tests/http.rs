@@ -14,7 +14,7 @@ use cm93_decode::Dictionary;
 use cm93_server::app::{AppState, build_router};
 use cm93_server::index::CellIndex;
 use cm93_server::render::{CellCache, RenderContext, render_tile_pbf};
-use cm93_tile::{Tile, TileOptions};
+use cm93_tile::Tile;
 use http_body_util::BodyExt;
 use prost::Message;
 use tower::ServiceExt; // for `oneshot`
@@ -27,11 +27,10 @@ fn empty_state() -> Arc<AppState> {
         index: CellIndex::build(&[]),
         dictionary: Dictionary::default(),
         cell_cache: CellCache::new(1),
-        options: TileOptions::default(),
     };
     Arc::new(AppState {
         ctx,
-        tile_url_template: "http://0.0.0.0:8080/tiles/{z}/{x}/{y}.pbf".to_string(),
+        base_url: "http://0.0.0.0:8080".to_string(),
         min_zoom: 0,
         max_zoom: 16,
     })
@@ -134,11 +133,10 @@ fn real_state() -> Option<Arc<AppState>> {
         index: CellIndex::build(&cells),
         dictionary,
         cell_cache: CellCache::new(64),
-        options: TileOptions::default(),
     };
     Some(Arc::new(AppState {
         ctx,
-        tile_url_template: "http://0.0.0.0:8080/tiles/{z}/{x}/{y}.pbf".to_string(),
+        base_url: "http://0.0.0.0:8080".to_string(),
         min_zoom: 0,
         max_zoom: 16,
     }))
@@ -228,12 +226,13 @@ async fn tilejson_lists_vector_layers_from_the_dictionary() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("CM93OBJ.DIC"),
-        "DEPARE|1|A|1|Depth area|DRVAL1|OBJNAM|\nODDITY|2|P|1|Unmapped|OBJNAM\n",
+        "DEPARE|1|A|1|Depth area|DRVAL1|OBJNAM|\nODDITY|2|P|1|Unmapped|OBJNAM\n\
+         SOUNDG|3|S|7|Soundings|OBJNAM\nBOYLAT|4|P|8|Buoy|CATLAM|COLMAR\n",
     )
     .unwrap();
     std::fs::write(
         dir.join("CM93ATTR.DIC"),
-        "DRVAL1|1|aFLOAT\nOBJNAM|2|aSTRING\n",
+        "DRVAL1|1|aFLOAT\nOBJNAM|2|aSTRING\nCATLAM|3|aBYTE\nCOLMAR|4|aBYTE\n",
     )
     .unwrap();
     let mut state = Arc::into_inner(empty_state()).unwrap();
@@ -246,7 +245,9 @@ async fn tilejson_lists_vector_layers_from_the_dictionary() {
         json["vector_layers"],
         serde_json::json!([
             { "id": "depth_areas", "fields": { "DRVAL1": "Number", "OBJNAM": "String" } },
+            { "id": "lateral_buoys", "fields": { "CATLAM": "Number", "COLOUR": "String" } },
             { "id": "oddity", "fields": { "OBJNAM": "String" } },
+            { "id": "soundings", "fields": { "DEPTH": "Number", "OBJNAM": "String" } },
         ])
     );
 }
@@ -294,4 +295,45 @@ async fn vector_layers_cover_real_tiles() {
         undeclared.is_empty(),
         "not in vector_layers: {undeclared:?}"
     );
+}
+
+/// A style with text does not load at all unless its glyphs do.
+#[tokio::test]
+async fn style_glyphs_url_serves_the_label_font() {
+    let request = |path: &str| get_with_host(path, "http://localhost:3000", "localhost:8080");
+    let app = build_router(empty_state());
+    let style = app.clone().oneshot(request("/style.json")).await.unwrap();
+    let body = style.into_body().collect().await.unwrap().to_bytes();
+    let style: serde_json::Value = serde_json::from_slice(&body).unwrap();
+
+    let path = style["glyphs"]
+        .as_str()
+        .unwrap()
+        .strip_prefix("http://localhost:8080")
+        .unwrap()
+        .replace("{fontstack}", "Noto%20Sans%20Regular");
+    let glyphs = app
+        .clone()
+        .oneshot(request(&path.replace("{range}", "0-255")))
+        .await
+        .unwrap();
+    assert_eq!(glyphs.status(), StatusCode::OK);
+    let missing = app
+        .oneshot(request(&path.replace("{range}", "65024-65279")))
+        .await
+        .unwrap();
+    assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+}
+
+/// Tiles in Tallinn Bay where the preferred band has a cell but charts nothing;
+/// they came back empty until coarser bands filled the gaps.
+#[tokio::test]
+async fn uncharted_part_of_a_fine_band_is_filled_from_coarser_ones() {
+    let Some(state) = real_state() else {
+        eprintln!("[skip] CM93_REAL_CHART_DIR / dictionary not available");
+        return;
+    };
+    let pbf = render_tile_pbf(&state.ctx, 13, 4656, 2400).expect("tile is charted");
+    let tile = Tile::decode(pbf.as_slice()).unwrap();
+    assert!(tile.layers.iter().any(|l| l.name == "depth_areas"));
 }

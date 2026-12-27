@@ -195,24 +195,6 @@ fn tile_span(points: &[LonLat], zoom: u32) -> (WrappedInterval, u32, u32) {
     (minimal_wrapped_interval(&xs, 1u32 << zoom), min_y, max_y)
 }
 
-/// True if `feature` bins to `tile` under the same coverage rule as
-/// [`bin_normalized_features`], but for one tile and without the
-/// `max_tiles_per_feature` guardrail — it never enumerates tiles, so a feature
-/// spanning millions of tiles at high zoom is still found.
-pub fn feature_touches_tile(feature: &NormalizedFeature, tile: &TileCoordinate) -> bool {
-    let points = collect_points(feature, 0, &mut Vec::new());
-    if points.is_empty() {
-        return false;
-    }
-    if tile.z > MAX_ALLOWED_ZOOM {
-        return false;
-    }
-    let (interval, min_y, max_y) = tile_span(&points, tile.z);
-    let n = 1u64 << tile.z;
-    let dx = (tile.x as u64 + n - interval.start as u64) % n;
-    dx < interval.span as u64 && (min_y..=max_y).contains(&tile.y)
-}
-
 /// Bin normalized features into per-tile work units across the zoom range.
 pub fn bin_normalized_features(
     features: &[NormalizedFeature],

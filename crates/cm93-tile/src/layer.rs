@@ -8,22 +8,23 @@
 
 use std::collections::HashMap;
 
-use cm93_normalize::{AttributeValue, Geometry, NormalizedFeature};
+use cm93_normalize::{Attribute, AttributeValue, Geometry};
 
 use crate::vector_tile::{Tile, tile};
 
-/// An encoded feature ready to place into a layer: the normalized feature (for
-/// its attributes + geometry type) plus the geometry command stream.
+/// An encoded feature ready to place into a layer: its attributes and geometry
+/// type plus the geometry command stream.
 #[derive(Debug, Clone)]
-pub struct TileLayerFeature {
+pub struct TileLayerFeature<'a> {
     pub source_index: usize,
-    pub feature: NormalizedFeature,
+    pub geometry_type: tile::GeomType,
+    pub attributes: &'a [Attribute],
     pub geometry_commands: Vec<u32>,
     pub geometry_is_empty: bool,
     pub geometry_is_degenerate: bool,
 }
 
-fn to_tile_geometry_type(geometry: &Geometry) -> tile::GeomType {
+pub(crate) fn to_tile_geometry_type(geometry: &Geometry) -> tile::GeomType {
     match geometry {
         Geometry::Point(_) | Geometry::Point3D(_) => tile::GeomType::Point,
         Geometry::Line(_) => tile::GeomType::Linestring,
@@ -99,7 +100,7 @@ pub fn build_tile_layer(
             continue;
         }
 
-        let geom_type = to_tile_geometry_type(&entry.feature.geometry);
+        let geom_type = entry.geometry_type;
         if geom_type == tile::GeomType::Unknown {
             on_warning(&format!(
                 "Feature index {} geometry type unsupported by vector tile encoding; skipping",
@@ -114,7 +115,7 @@ pub fn build_tile_layer(
             ..tile::Feature::default()
         };
 
-        for attribute in &entry.feature.attributes {
+        for attribute in entry.attributes {
             if attribute.key.is_empty() {
                 continue;
             }

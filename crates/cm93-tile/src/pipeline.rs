@@ -15,7 +15,7 @@ use crate::geometry::{
     encode_polygon_geometry,
 };
 use crate::index::TileCoordinate;
-use crate::layer::{TileLayerFeature, build_tile_layer};
+use crate::layer::{TileLayerFeature, build_tile_layer, to_tile_geometry_type};
 use crate::layer_map::determine_layer_name;
 use crate::vector_tile::Tile;
 
@@ -119,7 +119,8 @@ pub fn encode_tile<'a>(
             .or_default()
             .push(TileLayerFeature {
                 source_index: feature_index,
-                feature: feature.clone(),
+                geometry_type: to_tile_geometry_type(&feature.geometry),
+                attributes: &feature.attributes,
                 geometry_commands: encoding.geometry.commands,
                 geometry_is_empty: encoding.geometry.is_empty,
                 geometry_is_degenerate: encoding.geometry.is_degenerate,
@@ -141,8 +142,8 @@ pub fn encode_tile<'a>(
 }
 
 /// Bin and render an entire set of normalized features into tiles across the
-/// configured zoom range. This is the batch path; the server path will call
-/// [`encode_tile`] for a single coordinate.
+/// configured zoom range. This is the batch path, byte-matched to the C++; the
+/// server uses [`crate::encode_chart_tile`].
 pub fn tile_features(
     features: &[NormalizedFeature],
     options: &TileOptions,

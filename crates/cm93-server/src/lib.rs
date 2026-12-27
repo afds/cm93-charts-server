@@ -14,7 +14,6 @@ use std::sync::Arc;
 
 use anyhow::{Context, Result, bail};
 use cm93_decode::{Dictionary, discover_cells, discover_dictionary};
-use cm93_tile::{BinningOptions, TileOptions};
 
 use app::AppState;
 use index::CellIndex;
@@ -27,7 +26,7 @@ pub struct ServerConfig {
     pub min_zoom: u32,
     pub max_zoom: u32,
     pub cell_cache_capacity: usize,
-    pub tile_url_template: String,
+    pub base_url: String,
 }
 
 /// Build shared [`AppState`]: load the dictionary, discover + index cells, and
@@ -49,25 +48,15 @@ pub fn build_state(config: ServerConfig) -> Result<Arc<AppState>> {
     }
     let index = CellIndex::build(&cells);
 
-    let options = TileOptions {
-        binning: BinningOptions {
-            min_zoom: config.min_zoom,
-            max_zoom: config.max_zoom,
-            max_tiles_per_feature: 4096,
-        },
-        ..TileOptions::default()
-    };
-
     let ctx = RenderContext {
         index,
         dictionary,
         cell_cache: CellCache::new(config.cell_cache_capacity),
-        options,
     };
 
     Ok(Arc::new(AppState {
         ctx,
-        tile_url_template: config.tile_url_template,
+        base_url: config.base_url,
         min_zoom: config.min_zoom,
         max_zoom: config.max_zoom,
     }))

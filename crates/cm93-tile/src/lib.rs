@@ -12,6 +12,7 @@
 //! output.
 
 pub mod bin;
+pub mod chart;
 pub mod geometry;
 pub mod index;
 pub mod layer;
@@ -22,8 +23,8 @@ pub mod vector_tile;
 
 pub use bin::{
     BinningOptions, BinningResult, FeatureReference, TileWorkUnit, bin_normalized_features,
-    feature_touches_tile,
 };
+pub use chart::{ChartFeature, encode_chart_tile};
 pub use geometry::{
     EncodedGeometry, GeometryEncodingOptions, GeometryEncodingResult, encode_line_string_geometry,
     encode_point_geometry, encode_polygon_geometry,

@@ -5,7 +5,7 @@
 use cm93_decode::{
     Cell, Dictionary, Feature, FeatureGeometryRef, Point2D, Point3D, Point3DRecord, VectorRecord,
 };
-use cm93_normalize::{AttributeValue, FeatureNormalizer, Geometry, GeometryType};
+use cm93_normalize::{Attribute, AttributeValue, FeatureNormalizer, Geometry, GeometryType};
 
 /// A cell with a simple identity-ish transform so raw coordinates map to
 /// predictable lon/lat. Origin 0, rate chosen so x/y of 0 → (0,0).
@@ -231,4 +231,98 @@ fn unnamed_attribute_gets_attr_prefix_key() {
         f.attributes[0].value,
         AttributeValue::Binary(vec![0xAA, 0xBB])
     );
+}
+
+/// Normalize one point feature carrying `attribute_data` in OpenCPN mode.
+fn opencpn_attributes(name: &str, dic: &str, attribute_data: Vec<u8>) -> Vec<Attribute> {
+    let dir = std::env::temp_dir().join(format!("cm93-norm-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("CM93OBJ.DIC"), "BOYLAT|42|P|1|x\n").unwrap();
+    std::fs::write(dir.join("CM93ATTR.DIC"), dic).unwrap();
+    let mut dict = Dictionary::default();
+    assert!(dict.load(&dir));
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    let mut cell = unit_cell();
+    cell.point2d_records.push(Point2D { x: 0, y: 0 });
+    cell.features.push(Feature {
+        object_type: 42,
+        geometry_flags: 0x01,
+        point2d_index: Some(0),
+        attribute_count: 1,
+        attribute_data,
+        ..Feature::default()
+    });
+    let mut result = FeatureNormalizer::opencpn().normalize(&cell, &dict);
+    result.features.remove(0).attributes
+}
+
+#[test]
+fn opencpn_sounding_group_yields_one_point_per_sounding() {
+    let mut cell = unit_cell();
+    cell.point3d_records.push(Point3DRecord {
+        points: vec![
+            Point3D { x: 0, y: 0, z: 37 },
+            Point3D { x: 10, y: 0, z: 5 },
+            // At or above 12000 the depth is whole metres.
+            Point3D {
+                x: 20,
+                y: 0,
+                z: 12_450,
+            },
+        ],
+    });
+    cell.features.push(Feature {
+        object_type: 3,
+        geometry_flags: 0x08,
+        point3d_index: Some(0),
+        ..Feature::default()
+    });
+
+    let features = FeatureNormalizer::opencpn()
+        .normalize(&cell, &Dictionary::default())
+        .features;
+
+    let depths: Vec<_> = features.iter().map(|f| &f.attributes[0]).collect();
+    assert!(depths.iter().all(|a| a.key == "DEPTH"));
+    assert_eq!(
+        depths.iter().map(|a| &a.value).collect::<Vec<_>>(),
+        [
+            &AttributeValue::Real(3.7),
+            &AttributeValue::Real(0.5),
+            &AttributeValue::Real(450.0),
+        ]
+    );
+    let lons: Vec<f64> = features
+        .iter()
+        .map(|f| match f.geometry {
+            Geometry::Point(p) => p.lon,
+            _ => panic!("expected a point"),
+        })
+        .collect();
+    assert!(lons[0] < lons[1] && lons[1] < lons[2]);
+}
+
+#[test]
+fn opencpn_enum_value_one_stays_a_number() {
+    let attributes = opencpn_attributes("enum", "CATLAM|24|aBYTE|1|4\n", vec![24, 1]);
+    assert_eq!(attributes[0].value, AttributeValue::Integer(1));
+}
+
+#[test]
+fn opencpn_colmar_becomes_s57_colour() {
+    // CM93 COLMAR 1 is green, 3 is red, 8 is black/yellow/black.
+    for (colmar, colour) in [(1, "4"), (3, "3"), (8, "2,6,2")] {
+        let attributes = opencpn_attributes("colmar", "COLMAR|60|aBYTE|1|18\n", vec![60, colmar]);
+        assert_eq!(attributes[0].key, "COLOUR");
+        assert_eq!(attributes[0].value, AttributeValue::String(colour.into()));
+    }
+}
+
+#[test]
+fn opencpn_word10_is_unsigned() {
+    // 40000 / 10 = 4000 m; read as signed it would be negative.
+    let [lo, hi] = 40_000u16.to_le_bytes();
+    let attributes = opencpn_attributes("word", "VALSOU|116|aWORD10\n", vec![116, lo, hi]);
+    assert_eq!(attributes[0].value, AttributeValue::Real(4000.0));
 }

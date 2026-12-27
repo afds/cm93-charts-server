@@ -185,23 +185,19 @@ pipeline. CPU-bound rendering runs on `spawn_blocking`.
 CM93 ships overlapping coverage at multiple **scale bands** (Z/A/B/…/G, world
 overview → harbour detail; measured cell spans 40° down to ~0.33°). Drawing them
 all at once double- or triple-draws every coastline and sounding at slightly
-different fidelity. The server instead renders each tile from a **single band**,
+different fidelity. The server instead renders each place from a **single band**,
 chosen by zoom (z0–2→Z, 3–4→A, 5–6→B, 7–8→C, 9–10→D, 11–12→E, 13→F, 14+→G),
-falling back to a coarser band only where the preferred band has **no cell at
-all** over the tile.
+and from coarser bands only where that one charts nothing.
 
-The band choice is deliberately **not** made per-tile by content. CM93 coverage
-is uneven (a fine band may cover a tile but hold no features there), but letting
-each tile pick its own band by what it contains makes neighbouring tiles
-disagree — one renders band G, the next falls back to E — so the same coastline
-is generalized differently on each side and the tiles visibly **misalign** at
-their shared edge. Keeping the band uniform per zoom avoids those seams.
+A cell's bounding box says little about what it charts: most of a harbour cell is
+usually empty. So tiles are **quilted**. The preferred band is drawn first, and
+each coarser band adds only what lies in the area still uncharted. A band charts
+an area where it has land or water polygons (`DEPARE`, `DRGARE`, `LNDARE`,
+`ITDARE`). No place is drawn twice, and none is left blank while any band covers
+it.
 
-The cost of uniformity is that a tile may land on a genuine coverage hole in the
-chosen band (a cell covers it but has no features there). Such a tile has nothing
-to draw, so it is returned empty (`204`) and the client shows background water —
-rather than a degenerate near-blank tile. This is a per-tile *visibility*
-decision, not a per-tile *band* decision, so it introduces no seams.
+If the dataset holds several editions of a cell (the same file name in different
+directories), the most recently dated one is used.
 
 ```bash
 make serve                       # against ./charts on 0.0.0.0:8080
@@ -215,6 +211,7 @@ cm93-server <source> [--dictionary <dir>] --listen 0.0.0.0:8080 --max-zoom 16
 |------|---------|
 | `/tiles/{z}/{x}/{y}.pbf` | gzipped MVT vector tile (`204 No Content` when empty, `404` outside `--min-zoom`..`--max-zoom`) |
 | `/style.json` | a minimal MapLibre GL style that references this server's tiles — point a vector client at this single URL |
+| `/fonts/{fontstack}/{range}.pbf` | glyphs for the style's labels (Noto Sans, [OFL](crates/cm93-server/fonts/OFL.txt); Latin only) |
 | `/tilejson.json` | TileJSON 3.0 metadata |
 | `/healthz` / `/readyz` | liveness / readiness (`readyz` is 503 until the cell index is built) |
 
@@ -243,8 +240,9 @@ panning, more RAM. When full, the oldest-loaded cell is evicted (FIFO, counting
 These are vector tiles, not pre-rendered images — a client needs a style to draw
 them. The served style paints the real CM93 layer set: water shaded by charted
 depth (`depth_areas` / `DRVAL1`), land and built-up areas, coastlines and depth
-contours, plus soundings, rocks, buoys, beacons, and lights as point symbols. It
-needs no external glyphs or sprites. It is intentionally minimal — a starting
+contours, plus rocks, buoys, beacons, and lights as point symbols. Soundings are
+labelled with their depth in metres; where labels collide the shallower one
+stays. The label font comes from this server too. It is intentionally minimal — a starting
 point, not full S-52 symbology.
 
 ### Using it with SignalK / Freeboard-SK
@@ -264,11 +262,17 @@ through into the style's tile source, so it must be resolvable from the browser.
 Binding to `0.0.0.0` (the default) only sets which interfaces the server listens
 on; it never appears in advertised URLs.
 
-### Parity
+### Differences from the batch CLI
 
-An integration test (`tests/serve.rs`) confirms that served tiles — both via the
-render core and over real HTTP — are byte-identical to the batch `tile_features`
-output, which is itself byte-identical to the C++; so the server transitively
-matches the reference for single-cell coverage. (Where cells overlap, the server
-merges their features into one richer tile rather than last-write-wins; see
-`render.rs`.)
+`cm93 tile` stays byte-matched to the C++ tiler. The server follows OpenCPN
+instead, so its tiles differ:
+
+- every sounding is a point with a `DEPTH` in metres (the C++ keeps only the
+  first of each group, without its depth);
+- `COLMAR` codes become an S-57 `COLOUR`, and enum value 1 stays a number;
+- geometry is cut at the tile edge, where the C++ moves outside vertices onto it;
+- inner polygon rings are placed as the MVT spec asks;
+- scale bands are quilted (see above).
+
+`tests/serve.rs` checks that the server still draws what the batch does for a
+single cell.

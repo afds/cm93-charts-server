@@ -14,7 +14,7 @@ use crate::quantize::{
 };
 
 const MOVE_TO_ID: u32 = 1;
-const LINE_TO_ID: u32 = 2;
+pub(crate) const LINE_TO_ID: u32 = 2;
 const CLOSE_PATH_ID: u32 = 7;
 const COMMAND_ID_MASK: u32 = 0x7;
 const MAX_COMMAND_COUNT: u32 = u32::MAX >> 3;
@@ -63,12 +63,12 @@ pub struct GeometryEncodingResult {
     pub warnings: Vec<String>,
 }
 
-fn encode_command(id: u32, count: u32) -> u32 {
+pub(crate) fn encode_command(id: u32, count: u32) -> u32 {
     let clamped = count.min(MAX_COMMAND_COUNT);
     (clamped << 3) | (id & COMMAND_ID_MASK)
 }
 
-fn to_command_count(count: usize) -> u32 {
+pub(crate) fn to_command_count(count: usize) -> u32 {
     if count > MAX_COMMAND_COUNT as usize {
         MAX_COMMAND_COUNT
     } else {
@@ -76,7 +76,7 @@ fn to_command_count(count: usize) -> u32 {
     }
 }
 
-fn zigzag_encode(value: i32) -> u32 {
+pub(crate) fn zigzag_encode(value: i32) -> u32 {
     ((value << 1) ^ (value >> 31)) as u32
 }
 
@@ -143,13 +143,13 @@ fn ensure_ring_orientation(ring: &mut Vec<QuantizedPoint>, want_clockwise: bool)
     }
 }
 
-fn encode_move_to(commands: &mut Vec<u32>, dx: i32, dy: i32) {
+pub(crate) fn encode_move_to(commands: &mut Vec<u32>, dx: i32, dy: i32) {
     commands.push(encode_command(MOVE_TO_ID, to_command_count(1)));
     commands.push(zigzag_encode(dx));
     commands.push(zigzag_encode(dy));
 }
 
-fn emit_close_path(commands: &mut Vec<u32>) {
+pub(crate) fn emit_close_path(commands: &mut Vec<u32>) {
     commands.push(encode_command(CLOSE_PATH_ID, to_command_count(1)));
 }
 

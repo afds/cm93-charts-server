@@ -93,13 +93,41 @@ fn read_c_string(
     }
 }
 
+/// The S-57 `COLOUR` list for a CM93 `COLMAR` code, as in OpenCPN's
+/// `translate_colmar`.
+fn colmar_to_colour(code: u8) -> Option<&'static str> {
+    Some(match code {
+        1 => "4",      // green
+        2 => "2",      // black
+        3 => "3",      // red
+        4 => "6",      // yellow
+        5 => "1",      // white
+        6 => "11",     // orange
+        7 => "2,6",    // black/yellow
+        8 => "2,6,2",  // black/yellow/black
+        9 => "6,2",    // yellow/black
+        10 => "6,2,6", // yellow/black/yellow
+        11 => "3,1",   // red/white
+        12 => "4,3,4", // green/red/green
+        13 => "3,4,3", // red/green/red
+        14 => "2,3,2", // black/red/black
+        15 => "6,3,6", // yellow/red/yellow
+        16 => "4,3",   // green/red
+        17 => "3,4",   // red/green
+        18 => "4,1",   // green/white
+        _ => return None,
+    })
+}
+
 /// Decode a feature's attribute payload into `normalized.attributes`.
+/// `opencpn` is [`crate::Options::opencpn`].
 pub(crate) fn decode_attributes(
     dictionary: &Dictionary,
     feature: &Feature,
     feature_index: usize,
     warnings: &mut Vec<String>,
     normalized: &mut NormalizedFeature,
+    opencpn: bool,
 ) {
     if feature.attribute_count == 0 {
         return;
@@ -149,7 +177,17 @@ pub(crate) fn decode_attributes(
                 ensure_bytes!(1, "boolean value");
                 let raw = cursor.rest()[0];
                 cursor.advance(1);
-                let value = if raw == 0 || raw == 1 {
+                if opencpn && attribute_key == "COLMAR" {
+                    // No colour is safer than a wrong one for an unknown code.
+                    if let Some(colour) = colmar_to_colour(raw) {
+                        normalized.attributes.push(Attribute {
+                            key: "COLOUR".to_string(),
+                            value: AttributeValue::String(colour.to_string()),
+                        });
+                    }
+                    continue;
+                }
+                let value = if !opencpn && (raw == 0 || raw == 1) {
                     AttributeValue::Boolean(raw == 1)
                 } else {
                     AttributeValue::Integer(raw as i64)
@@ -182,10 +220,14 @@ pub(crate) fn decode_attributes(
                 ensure_bytes!(2, "scaled value");
                 let raw = u16::from_le_bytes([cursor.rest()[0], cursor.rest()[1]]);
                 cursor.advance(2);
-                let scaled = raw as i16;
+                let scaled = if opencpn {
+                    raw as f64
+                } else {
+                    raw as i16 as f64
+                };
                 normalized.attributes.push(Attribute {
                     key: attribute_key,
-                    value: AttributeValue::Real(scaled as f64 / 10.0),
+                    value: AttributeValue::Real(scaled / 10.0),
                 });
             }
             'R' => {

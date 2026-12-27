@@ -1,10 +1,11 @@
-//! Integration test: the HTTP server's tiles match the batch pipeline.
+//! Integration test: the HTTP server's tiles against the batch pipeline.
 //!
 //! Requires real chart data (gated on `CM93_REAL_CHART_DIR`); skips cleanly
-//! otherwise. For a single cell, the server's merged tile equals the batch tile
-//! (no overlap), and the batch tile is already verified byte-identical to the
-//! C++ output — so this transitively checks the server against C++.
+//! otherwise. The server cuts geometry at the tile edge and reads attributes
+//! as OpenCPN does, so its bytes differ from the batch tiles (which match the
+//! C++). For a single cell it must still draw the same features.
 
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -13,7 +14,8 @@ use std::sync::Arc;
 use cm93_decode::{CellLoad, Dictionary, load_cell};
 use cm93_normalize::FeatureNormalizer;
 use cm93_server::render::{RenderContext, render_tile_pbf};
-use cm93_tile::{BinningOptions, TileOptions, tile_features};
+use cm93_tile::{BinningOptions, Tile, TileOptions, tile_features};
+use prost::Message;
 
 fn first_cell_and_dict() -> Option<(PathBuf, PathBuf)> {
     let root = std::env::var("CM93_REAL_CHART_DIR").ok()?;
@@ -63,26 +65,15 @@ fn gunzip(data: &[u8]) -> Vec<u8> {
 fn build_ctx(
     cell: &std::path::Path,
     dict_dir: &std::path::Path,
-    min_zoom: u32,
-    max_zoom: u32,
 ) -> (RenderContext, Vec<cm93_normalize::NormalizedFeature>) {
     let mut dictionary = Dictionary::default();
     assert!(dictionary.load(dict_dir));
 
     let index = cm93_server::index::CellIndex::build(std::slice::from_ref(&cell.to_path_buf()));
-    let options = TileOptions {
-        binning: BinningOptions {
-            min_zoom,
-            max_zoom,
-            max_tiles_per_feature: 4096,
-        },
-        ..TileOptions::default()
-    };
     let ctx = RenderContext {
         index,
         dictionary,
         cell_cache: cm93_server::render::CellCache::new(16),
-        options,
     };
 
     // Batch features for the same cell, for the expected tiles.
@@ -98,13 +89,13 @@ fn build_ctx(
 }
 
 #[test]
-fn render_core_matches_batch_for_single_cell() {
+fn render_core_draws_what_the_batch_does_for_single_cell() {
     let Some((cell, dict_dir)) = first_cell_and_dict() else {
         eprintln!("[skip] CM93_REAL_CHART_DIR / dictionary not available");
         return;
     };
     let (min_zoom, max_zoom) = (9u32, 11u32);
-    let (ctx, features) = build_ctx(&cell, &dict_dir, min_zoom, max_zoom);
+    let (ctx, features) = build_ctx(&cell, &dict_dir);
 
     let options = TileOptions {
         binning: BinningOptions {
@@ -117,22 +108,36 @@ fn render_core_matches_batch_for_single_cell() {
     let (batch_tiles, _w) = tile_features(&features, &options);
     assert!(!batch_tiles.is_empty(), "expected some batch tiles");
 
-    let mut compared = 0;
+    // Layer → feature count. Soundings are left out: the batch keeps only the
+    // first one of each group.
+    let counts = |tile: &Tile| -> BTreeMap<String, usize> {
+        tile.layers
+            .iter()
+            .filter(|l| l.name != "soundings")
+            .map(|l| (l.name.clone(), l.features.len()))
+            .collect()
+    };
+    let (mut served_total, mut batch_total) = (0, 0);
     for rendered in &batch_tiles {
         let c = rendered.coordinate;
-        let served = render_tile_pbf(&ctx, c.z, c.x, c.y).expect("server renders a non-empty tile");
-        assert_eq!(
-            served,
-            rendered.tile.to_bytes(),
-            "tile {}/{}/{} differs",
-            c.z,
-            c.x,
-            c.y
-        );
-        compared += 1;
+        let batch = counts(&rendered.tile);
+        batch_total += batch.values().sum::<usize>();
+        // The batch also emits tiles a feature's bounding box touches but the
+        // feature itself does not.
+        let Some(served) = render_tile_pbf(&ctx, c.z, c.x, c.y) else {
+            continue;
+        };
+        for (layer, count) in counts(&Tile::decode(served.as_slice()).unwrap()) {
+            // The margin around a tile adds a few features beyond its edge.
+            served_total += count;
+            assert!(
+                batch.contains_key(&layer) || count < 10,
+                "{layer} only in served {c:?}"
+            );
+        }
     }
-    eprintln!("[ok] {compared} server tiles match batch output for single cell");
-    assert!(compared > 0);
+    eprintln!("[ok] served {served_total} features, batch {batch_total}");
+    assert!(served_total * 10 > batch_total * 8, "features went missing");
 }
 
 #[tokio::test]
@@ -142,11 +147,27 @@ async fn http_serves_tiles_and_probes() {
         return;
     };
     let (min_zoom, max_zoom) = (9u32, 10u32);
-    let (ctx, features) = build_ctx(&cell, &dict_dir, min_zoom, max_zoom);
+    let (ctx, features) = build_ctx(&cell, &dict_dir);
+
+    let options = TileOptions {
+        binning: BinningOptions {
+            min_zoom,
+            max_zoom,
+            max_tiles_per_feature: 4096,
+        },
+        ..TileOptions::default()
+    };
+    // Pick a populated tile from the batch output.
+    let (batch_tiles, _w) = tile_features(&features, &options);
+    let (target, expected) = batch_tiles
+        .iter()
+        .map(|t| t.coordinate)
+        .find_map(|c| Some((c, render_tile_pbf(&ctx, c.z, c.x, c.y)?)))
+        .expect("a populated tile");
 
     let state = Arc::new(cm93_server::app::AppState {
         ctx,
-        tile_url_template: "http://test/tiles/{z}/{x}/{y}.pbf".to_string(),
+        base_url: "http://test".to_string(),
         min_zoom,
         max_zoom,
     });
@@ -157,18 +178,6 @@ async fn http_serves_tiles_and_probes() {
     tokio::spawn(async move {
         axum::serve(listener, app).await.unwrap();
     });
-
-    // Pick a populated tile from the batch output.
-    let options = TileOptions {
-        binning: BinningOptions {
-            min_zoom,
-            max_zoom,
-            max_tiles_per_feature: 4096,
-        },
-        ..TileOptions::default()
-    };
-    let (batch_tiles, _w) = tile_features(&features, &options);
-    let target = batch_tiles[0].coordinate;
 
     let base = format!("http://{addr}");
     let body = tokio::task::spawn_blocking(move || {
@@ -194,17 +203,5 @@ async fn http_serves_tiles_and_probes() {
     .await
     .unwrap();
 
-    // The served tile must match the batch tile for that coordinate.
-    let expected = batch_tiles
-        .iter()
-        .find(|t| t.coordinate == target)
-        .unwrap()
-        .tile
-        .to_bytes();
-    assert_eq!(
-        gunzip(&body),
-        expected,
-        "served tile payload differs from batch"
-    );
-    eprintln!("[ok] HTTP server served a tile matching batch output");
+    assert_eq!(gunzip(&body), expected);
 }
