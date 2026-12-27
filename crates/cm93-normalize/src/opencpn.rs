@@ -31,6 +31,12 @@ pub fn is_named_by_text(class: &str) -> bool {
     matches!(class, "BUAARE" | "SEAARE" | "LNDRGN" | "LNDARE")
 }
 
+/// CM93 stores reals in 32 bits: a bearing of 83.6 widens to 83.5999984741211,
+/// which a chart label then spells out. Take the number that was meant.
+fn shortest_decimal(value: f64) -> f64 {
+    (value as f32).to_string().parse().unwrap_or(value)
+}
+
 /// Rename `feature`'s class and attributes to what S-52 rules expect.
 pub(crate) fn adapt(feature: &mut NormalizedFeature) {
     feature.class_name = s57_class(&feature.class_name).to_string();
@@ -41,6 +47,9 @@ pub(crate) fn adapt(feature: &mut NormalizedFeature) {
         attributes.retain(|a| a.key != "OBJNAM");
     }
     for attribute in attributes.iter_mut() {
+        if let AttributeValue::Real(v) = &mut attribute.value {
+            *v = shortest_decimal(*v);
+        }
         match (attribute.key.as_str(), &attribute.value) {
             // Lists in S-57, single values in CM93.
             ("QUASOU" | "CATLIT", AttributeValue::Integer(v)) => {
@@ -119,6 +128,13 @@ mod tests {
     fn single_values_of_s57_lists_become_text() {
         let (_, attributes) = adapted("LIGHTS", &[("CATLIT", AttributeValue::Integer(1))]);
         assert_eq!(attributes, [r#"CATLIT=String("1")"#]);
+    }
+
+    #[test]
+    fn reals_read_as_the_decimal_that_was_charted() {
+        let bearing = AttributeValue::Real(f64::from(83.6_f32));
+        let (_, attributes) = adapted("NAVLNE", &[("ORIENT", bearing)]);
+        assert_eq!(attributes, ["ORIENT=Real(83.6)"]);
     }
 
     #[test]
