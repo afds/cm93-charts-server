@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 use clap::Parser;
 
+use cm93_server::index::DETAIL_MAX;
 use cm93_server::{ServerConfig, build_state};
 
 #[derive(Parser)]
@@ -32,6 +33,15 @@ struct Cli {
     /// Number of cells to keep decoded in memory.
     #[arg(long, default_value_t = 256)]
     cell_cache: usize,
+    /// Show finer charts sooner (up to 5) or later (down to -5), like the CM93
+    /// detail slider in OpenCPN.
+    #[arg(
+        long,
+        default_value_t = 0,
+        allow_negative_numbers = true,
+        value_parser = clap::value_parser!(i32).range(-(DETAIL_MAX as i64)..=DETAIL_MAX as i64)
+    )]
+    detail: i32,
 }
 
 #[tokio::main]
@@ -46,6 +56,7 @@ async fn main() -> Result<()> {
         min_zoom: cli.min_zoom,
         max_zoom: cli.max_zoom,
         cell_cache_capacity: cli.cell_cache,
+        detail: cli.detail,
         base_url,
     })?;
 

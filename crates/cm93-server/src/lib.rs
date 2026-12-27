@@ -26,6 +26,7 @@ pub struct ServerConfig {
     pub min_zoom: u32,
     pub max_zoom: u32,
     pub cell_cache_capacity: usize,
+    pub detail: i32,
     pub base_url: String,
 }
 
@@ -52,6 +53,7 @@ pub fn build_state(config: ServerConfig) -> Result<Arc<AppState>> {
         index,
         dictionary,
         cell_cache: CellCache::new(config.cell_cache_capacity),
+        detail: config.detail,
     };
 
     Ok(Arc::new(AppState {

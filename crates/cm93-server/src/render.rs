@@ -130,13 +130,17 @@ pub struct RenderContext {
     pub index: CellIndex,
     pub dictionary: Dictionary,
     pub cell_cache: CellCache,
+    /// Finer (positive) or coarser charts than usual at each zoom.
+    pub detail: i32,
 }
 
 /// Render a single tile to uncompressed MVT bytes, or `None` if no chart draws
 /// anything on it.
 pub fn render_tile_pbf(ctx: &RenderContext, z: u32, x: u32, y: u32) -> Option<Vec<u8>> {
     let coordinate = TileCoordinate { z, x, y };
-    let bands = ctx.index.candidate_bands(&tile_bounds(&coordinate), z);
+    let bands = ctx
+        .index
+        .candidate_bands(&tile_bounds(&coordinate), z, ctx.detail);
     let bands = bands.iter().map(|cells| {
         cells
             .iter()

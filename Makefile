@@ -16,6 +16,8 @@ MINZOOM   ?= 0
 MAXZOOM   ?= 16
 # How many decoded cells the server keeps in memory.
 CELLCACHE ?= 256
+# Finer (up to 5) or coarser (down to -5) charts at each zoom.
+DETAIL    ?= 0
 
 # Real-chart parity/integration tests read this; export so `make test` picks it up.
 # Absolute: cargo runs each test from its crate dir, where ./charts does not exist.
@@ -55,7 +57,8 @@ serve: $(SERVER_BIN) ## Run the tile server against $(CHARTS)
 		--listen $(LISTEN) \
 		--min-zoom $(MINZOOM) \
 		--max-zoom $(MAXZOOM) \
-		--cell-cache $(CELLCACHE)
+		--cell-cache $(CELLCACHE) \
+		--detail $(DETAIL)
 
 # --- Convenience -------------------------------------------------------------
 

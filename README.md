@@ -235,6 +235,13 @@ is **how many decoded cells to keep in memory**. Larger = fewer re-decodes when
 panning, more RAM. When full, the oldest-loaded cell is evicted (FIFO, counting
 *cells*, not bytes); a byte-budgeted LRU is planned (design §9.1).
 
+### `--detail N`
+
+Shows finer charts at lower zooms, like the CM93 detail slider in OpenCPN: from
+`-5` (least) to `5` (most), default 0. More detail means more clutter and slower
+tiles when zoomed out. With `make`: `make serve DETAIL=2`. Browsers keep
+tiles for five minutes, so a change may take that long to show.
+
 ### The `/style.json` style
 
 These are vector tiles, not pre-rendered images — a client needs a style to draw
@@ -267,6 +274,9 @@ with its own S-52 symbols, and its depth and layer settings apply.
 `<host>` must be reachable from the *browser*, not just from the SignalK server.
 If SignalK is served over HTTPS, the browser blocks plain HTTP tiles: turn the
 proxy on, and **Cache proxied tiles** off.
+
+Freeboard's **Settings → Map → Vector Charts → Layers** picks which optional
+features appear.
 
 Freeboard's renderer does not draw area fill patterns, draws complex lines as
 plain dashes, and rounds soundings to whole metres until about zoom 15 (2.6 m

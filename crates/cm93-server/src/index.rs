@@ -17,23 +17,39 @@ use rstar::{AABB, RTree, RTreeObject};
 /// increase in detail (decrease in cell size).
 const BANDS_COARSE_TO_FINE: [char; 8] = ['Z', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
+/// The largest shift `--detail` can ask for either way, as in OpenCPN
+/// (`CM93_ZOOM_FACTOR_MAX_RANGE`).
+pub const DETAIL_MAX: i32 = 5;
+
+/// The chart scale from which a band is no longer used, finest band first
+/// (OpenCPN's `scale_breaks`). Smaller scales take `Z`.
+const SCALE_BREAKS: [(f64, char); 7] = [
+    (5_000.0, 'G'),
+    (15_000.0, 'F'),
+    (40_000.0, 'E'),
+    (150_000.0, 'D'),
+    (300_000.0, 'C'),
+    (1_000_000.0, 'B'),
+    (5_000_000.0, 'A'),
+];
+
 /// The scale band(s) to use for a Web Mercator `zoom`, most-preferred first.
 ///
-/// The first entry is the band OpenCPN shows at that zoom's scale (its
-/// `scale_breaks`, for 256-pixel tiles at about 55° latitude); the rest are
-/// progressively coarser fallbacks. It depends on the zoom alone, so that
-/// neighbouring tiles always agree.
-fn band_preference(zoom: u32) -> Vec<char> {
-    let preferred = match zoom {
-        0..=5 => 'Z',
-        6..=8 => 'A',
-        9 => 'B',
-        10 => 'C',
-        11..=12 => 'D',
-        13..=14 => 'E',
-        15 => 'F',
-        _ => 'G',
-    };
+/// The first entry is the band OpenCPN shows at that zoom's scale (for
+/// 256-pixel tiles at about 55° latitude) with its CM93 detail slider at
+/// `detail`; the rest are progressively coarser fallbacks. It does not depend on
+/// the place, so that neighbouring tiles always agree.
+fn band_preference(zoom: u32, detail: i32) -> Vec<char> {
+    // Metres per pixel, by OpenCPN's 3000 pixels to the metre.
+    let equator = 156_543.033_928;
+    let scale = 3000.0 * equator * 55f64.to_radians().cos() / 2f64.powi(zoom as i32);
+    // `cm93compchart::GetCMScaleFromVP`
+    let adjusted = scale * 0.6f64.powf(f64::from(detail) * scale.powf(-0.05));
+
+    let preferred = SCALE_BREAKS
+        .iter()
+        .find(|(limit, _)| adjusted < *limit)
+        .map_or('Z', |&(_, band)| band);
     // preferred, then everything coarser than it (fine→ nothing finer as fallback).
     let idx = BANDS_COARSE_TO_FINE
         .iter()
@@ -150,14 +166,20 @@ impl CellIndex {
     ///
     /// A cell's box says little about what it charts: most of a harbour cell is
     /// usually empty. The renderer therefore fills the tile from the first group
-    /// and takes the later ones where the tile is still uncharted.
-    pub fn candidate_bands(&self, bounds: &GeoBounds, zoom: u32) -> Vec<Vec<&CellEntry>> {
+    /// and takes the later ones where the tile is still uncharted. `detail` picks
+    /// finer (positive) or coarser bands than usual.
+    pub fn candidate_bands(
+        &self,
+        bounds: &GeoBounds,
+        zoom: u32,
+        detail: i32,
+    ) -> Vec<Vec<&CellEntry>> {
         let all = self.cells_overlapping(bounds);
         if all.is_empty() {
             return Vec::new();
         }
         let mut groups = Vec::new();
-        for band in band_preference(zoom) {
+        for band in band_preference(zoom, detail) {
             let matched: Vec<&CellEntry> = all.iter().copied().filter(|c| c.band == band).collect();
             if !matched.is_empty() {
                 groups.push(matched);
@@ -186,19 +208,27 @@ mod tests {
 
     #[test]
     fn preferred_band_matches_zoom_tier() {
-        let bands: String = (4..=17).map(|z| band_preference(z)[0]).collect();
+        let bands: String = (4..=17).map(|z| band_preference(z, 0)[0]).collect();
         assert_eq!(bands, "ZZAAABCDDEEFGG");
+    }
+
+    #[test]
+    fn detail_shifts_the_bands_as_the_opencpn_slider_does() {
+        let bands =
+            |detail| -> String { (4..=17).map(|z| band_preference(z, detail)[0]).collect() };
+        assert_eq!(bands(3), "ZAAABCDDEFFGGG");
+        assert_eq!(bands(-3), "ZZZAAABBCDDEFF");
     }
 
     #[test]
     fn fallbacks_are_progressively_coarser() {
         // z13 prefers E, then falls back D, C, B, A, Z (fine→coarse), never finer.
-        assert_eq!(band_preference(13), vec!['E', 'D', 'C', 'B', 'A', 'Z']);
+        assert_eq!(band_preference(13, 0), vec!['E', 'D', 'C', 'B', 'A', 'Z']);
         // z0 only has Z.
-        assert_eq!(band_preference(0), vec!['Z']);
+        assert_eq!(band_preference(0, 0), vec!['Z']);
         // The finest tier still lists every coarser band as fallback.
         assert_eq!(
-            band_preference(16),
+            band_preference(16, 0),
             vec!['G', 'F', 'E', 'D', 'C', 'B', 'A', 'Z']
         );
     }

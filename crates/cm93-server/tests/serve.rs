@@ -73,6 +73,7 @@ fn build_ctx(
         index,
         dictionary,
         cell_cache: cm93_server::render::CellCache::new(16),
+        detail: 0,
     };
 
     // Batch features for the same cell, for the expected tiles.

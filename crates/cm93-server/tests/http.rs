@@ -27,6 +27,7 @@ fn empty_state() -> Arc<AppState> {
         index: CellIndex::build(&[]),
         dictionary: Dictionary::default(),
         cell_cache: CellCache::new(1),
+        detail: 0,
     };
     Arc::new(AppState {
         ctx,
@@ -133,6 +134,7 @@ fn real_state() -> Option<Arc<AppState>> {
         index: CellIndex::build(&cells),
         dictionary,
         cell_cache: CellCache::new(64),
+        detail: 0,
     };
     Some(Arc::new(AppState {
         ctx,
