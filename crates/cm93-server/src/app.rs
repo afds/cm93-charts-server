@@ -4,6 +4,7 @@
 //! TileJSON metadata, and liveness/readiness probes. CPU-bound rendering runs
 //! on the blocking pool so the async executor stays responsive.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use axum::{
@@ -13,7 +14,10 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use serde_json::json;
+use cm93_decode::Dictionary;
+use cm93_normalize::NormalizedFeature;
+use cm93_tile::determine_layer_name;
+use serde_json::{Value, json};
 use tower_http::cors::{Any, CorsLayer};
 
 use crate::render::{RenderContext, render_tile};
@@ -138,7 +142,35 @@ async fn tilejson(headers: HeaderMap, State(state): State<Arc<AppState>>) -> imp
         "minzoom": state.min_zoom,
         "maxzoom": state.max_zoom,
         "bounds": [-180.0, -85.05112877980659, 180.0, 85.05112877980659],
+        "vector_layers": vector_layers(&state.ctx.dictionary),
     }))
+}
+
+/// TileJSON `vector_layers`: each layer the tiler can emit for this dictionary,
+/// with its attributes. A layer is listed whether or not any cell uses it.
+fn vector_layers(dictionary: &Dictionary) -> Vec<Value> {
+    let mut layers: BTreeMap<String, BTreeMap<&str, &str>> = BTreeMap::new();
+    for (class_name, attributes) in dictionary.classes() {
+        let layer = determine_layer_name(&NormalizedFeature {
+            class_name: class_name.to_string(),
+            ..NormalizedFeature::default()
+        });
+        let fields = layers.entry(layer).or_default();
+        for attribute in attributes {
+            // Matches the value types `cm93-normalize` decodes to.
+            let field_type = match dictionary.attribute_type_by_name(attribute) {
+                'B' => "Number or Boolean",
+                'I' | 'G' | 'W' | 'R' => "Number",
+                'S' | 'C' | 'L' => "String",
+                _ => "Binary",
+            };
+            fields.insert(attribute, field_type);
+        }
+    }
+    layers
+        .into_iter()
+        .map(|(id, fields)| json!({ "id": id, "fields": fields }))
+        .collect()
 }
 
 /// `GET /style.json` — a minimal MapLibre style referencing this server's

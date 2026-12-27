@@ -15,6 +15,18 @@ use serde_json::{Value, json};
 /// The vector source id used throughout the style.
 const SOURCE: &str = "cm93";
 
+/// A fill layer for the depth areas matching `filter`.
+fn depth_band(name: &str, colour: &str, filter: Value) -> Value {
+    json!({
+        "id": format!("depth-areas-{name}"),
+        "type": "fill",
+        "source": SOURCE,
+        "source-layer": "depth_areas",
+        "filter": filter,
+        "paint": { "fill-color": colour, "fill-antialias": false }
+    })
+}
+
 /// Build the full MapLibre style document.
 ///
 /// `tiles_url` is the absolute `{z}/{x}/{y}` template clients should fetch
@@ -32,6 +44,8 @@ pub fn build_style(tiles_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
     let urban = "#c9b885"; // built-up areas, slightly darker than land
     let coastline = "#5a5042";
     let contour = "#8fb0cb";
+
+    let depth = json!(["coalesce", ["get", "DRVAL1"], 9999]);
 
     json!({
         "version": 8,
@@ -53,23 +67,14 @@ pub fn build_style(tiles_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
                 "type": "background",
                 "paint": { "background-color": deep_water }
             },
-            // Depth areas, shaded by the shallower edge (DRVAL1, metres).
-            {
-                "id": "depth-areas",
-                "type": "fill",
-                "source": SOURCE,
-                "source-layer": "depth_areas",
-                "paint": {
-                    "fill-color": [
-                        "step", ["coalesce", ["to-number", ["get", "DRVAL1"]], 9999],
-                        very_shallow,   // DRVAL1 < 2 m: drying / very shallow
-                        2, shallow_water,
-                        5, medium_water,
-                        10, deep_water
-                    ],
-                    "fill-antialias": false
-                }
-            },
+            // Depth areas, shaded by the shallower edge (DRVAL1, metres; missing
+            // counts as deep). One layer per band because QGIS drops the colours
+            // of a `step` expression. Shallower bands draw on top.
+            depth_band("deep", deep_water, json!([">=", depth, 10])),
+            depth_band("medium", medium_water, json!(["all", [">=", depth, 5], ["<", depth, 10]])),
+            depth_band("shallow", shallow_water, json!(["all", [">=", depth, 2], ["<", depth, 5]])),
+            // Drying / very shallow.
+            depth_band("very-shallow", very_shallow, json!(["<", depth, 2])),
             // Land.
             {
                 "id": "land-areas",
@@ -219,4 +224,38 @@ pub fn build_style(tiles_url: &str, min_zoom: u32, max_zoom: u32) -> Value {
             }
         ]
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// QGIS drops the colours of a `step` expression, so each depth band must be
+    /// its own layer with a literal colour. Shallower bands draw later (on top).
+    #[test]
+    fn depth_bands_are_separate_layers_with_literal_colours() {
+        let style = build_style("t", 0, 16);
+        let bands: Vec<(&str, &str)> = style["layers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["source-layer"] == "depth_areas")
+            .map(|l| {
+                (
+                    l["id"].as_str().unwrap(),
+                    l["paint"]["fill-color"].as_str().expect("literal colour"),
+                )
+            })
+            .collect();
+
+        assert_eq!(
+            bands,
+            [
+                ("depth-areas-deep", "#e8f3fb"),
+                ("depth-areas-medium", "#cfe6f6"),
+                ("depth-areas-shallow", "#a9d0ec"),
+                ("depth-areas-very-shallow", "#7fb4dd"),
+            ]
+        );
+    }
 }

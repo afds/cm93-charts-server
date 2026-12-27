@@ -13,9 +13,10 @@ use axum::http::{Request, StatusCode, header};
 use cm93_decode::Dictionary;
 use cm93_server::app::{AppState, build_router};
 use cm93_server::index::CellIndex;
-use cm93_server::render::{CellCache, RenderContext};
-use cm93_tile::TileOptions;
+use cm93_server::render::{CellCache, RenderContext, render_tile_pbf};
+use cm93_tile::{Tile, TileOptions};
 use http_body_util::BodyExt;
+use prost::Message;
 use tower::ServiceExt; // for `oneshot`
 
 /// An AppState with no cells — every tile renders empty (204). The fallback
@@ -205,4 +206,92 @@ async fn tiles_outside_zoom_range_are_not_found() {
         .await
         .unwrap();
     assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+}
+
+async fn get_tilejson(state: Arc<AppState>) -> serde_json::Value {
+    let resp = build_router(state)
+        .oneshot(get_with_host(
+            "/tilejson.json",
+            "http://localhost:3000",
+            "localhost:8080",
+        ))
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let body = resp.into_body().collect().await.unwrap().to_bytes();
+    serde_json::from_slice(&body).unwrap()
+}
+
+#[tokio::test]
+async fn tilejson_lists_vector_layers_from_the_dictionary() {
+    let dir = std::env::temp_dir().join(format!("cm93-tilejson-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("CM93OBJ.DIC"),
+        "DEPARE|1|A|1|Depth area|DRVAL1|OBJNAM|\nODDITY|2|P|1|Unmapped|OBJNAM\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("CM93ATTR.DIC"),
+        "DRVAL1|1|aFLOAT\nOBJNAM|2|aSTRING\n",
+    )
+    .unwrap();
+    let mut state = Arc::into_inner(empty_state()).unwrap();
+    assert!(state.ctx.dictionary.load(&dir));
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    let json = get_tilejson(Arc::new(state)).await;
+
+    assert_eq!(
+        json["vector_layers"],
+        serde_json::json!([
+            { "id": "depth_areas", "fields": { "DRVAL1": "Number", "OBJNAM": "String" } },
+            { "id": "oddity", "fields": { "OBJNAM": "String" } },
+        ])
+    );
+}
+
+/// Every layer and attribute in a real tile must be declared in the TileJSON.
+#[tokio::test]
+async fn vector_layers_cover_real_tiles() {
+    let Some(state) = real_state() else {
+        eprintln!("[skip] CM93_REAL_CHART_DIR / dictionary not available");
+        return;
+    };
+    let json = get_tilejson(state.clone()).await;
+    let layers = json["vector_layers"].as_array().unwrap();
+
+    let mut undeclared = std::collections::BTreeSet::new();
+    let mut checked = 0;
+    // Tallinn Bay and its parents, from coastal to harbour scale.
+    for (z, x, y) in [
+        (6, 36, 18),
+        (9, 291, 150),
+        (11, 1164, 601),
+        (13, 4659, 2406),
+    ] {
+        let Some(pbf) = render_tile_pbf(&state.ctx, z, x, y) else {
+            continue;
+        };
+        for layer in Tile::decode(pbf.as_slice()).unwrap().layers {
+            checked += 1;
+            match layers.iter().find(|l| l["id"] == layer.name.as_str()) {
+                None => {
+                    undeclared.insert(layer.name.clone());
+                }
+                Some(declared) => {
+                    for key in &layer.keys {
+                        if declared["fields"].get(key).is_none() {
+                            undeclared.insert(format!("{}.{key}", layer.name));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no populated tiles to check");
+    assert!(
+        undeclared.is_empty(),
+        "not in vector_layers: {undeclared:?}"
+    );
 }

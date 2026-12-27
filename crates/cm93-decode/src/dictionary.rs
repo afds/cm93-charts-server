@@ -29,6 +29,7 @@ pub struct Dictionary {
     directory: PathBuf,
     class_names: Vec<String>,
     geometry_types: Vec<i32>,
+    class_attributes: Vec<Vec<String>>,
     attribute_names: Vec<String>,
     attribute_types: Vec<char>,
 }
@@ -88,6 +89,23 @@ impl Dictionary {
             .unwrap_or(GEOMETRY_UNKNOWN)
     }
 
+    /// Every named class with the attribute names its dictionary row lists.
+    pub fn classes(&self) -> impl Iterator<Item = (&str, &[String])> {
+        self.class_names
+            .iter()
+            .zip(&self.class_attributes)
+            .filter(|(name, _)| !name.is_empty())
+            .map(|(name, attributes)| (name.as_str(), attributes.as_slice()))
+    }
+
+    /// Value-type code of the attribute called `name`, or `'?'` when undefined.
+    pub fn attribute_type_by_name(&self, name: &str) -> char {
+        self.attribute_names
+            .iter()
+            .position(|n| n == name)
+            .map_or('?', |i| self.attribute_types[i])
+    }
+
     /// Attribute name for `index`, or `""` when out of range.
     pub fn attribute_name(&self, index: i32) -> &str {
         usize::try_from(index)
@@ -115,6 +133,9 @@ impl Dictionary {
         }
         if self.geometry_types.len() < capacity {
             self.geometry_types.resize(capacity, GEOMETRY_UNKNOWN);
+        }
+        if self.class_attributes.len() < capacity {
+            self.class_attributes.resize(capacity, Vec::new());
         }
     }
 
@@ -159,6 +180,14 @@ impl Dictionary {
             if !class_name.is_empty() {
                 self.class_names[index] = class_name;
             }
+
+            // Attribute names follow NAME|ID|GEOM|FACTOR|DESC.
+            self.class_attributes[index] = tokens
+                .iter()
+                .skip(5)
+                .filter(|t| !t.is_empty())
+                .cloned()
+                .collect();
 
             // First decodable geometry token after the name/id pair wins.
             let mut geometry = GEOMETRY_UNKNOWN;
