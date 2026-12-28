@@ -7,6 +7,14 @@ It reads the CM93 files directly and makes each tile when it is asked for, so
 there is nothing to convert first. Freeboard-SK draws the tiles with its own
 nautical symbols.
 
+![Approaches to Narragansett Bay in Freeboard-SK](docs/images/approaches.webp)
+
+| Newport | Newport Harbor |
+|---|---|
+| ![Newport](docs/images/newport.webp) | ![Newport Harbor](docs/images/harbour.webp) |
+
+The pictures show the [demo chart](demo/README.md), made from NOAA charts.
+
 > [!WARNING]
 > Not for navigation. The charts may be out of date, and the drawing has not
 > been fully checked against OpenCPN.
@@ -20,6 +28,8 @@ contains `CM93OBJ.DIC`.
 make build
 make serve CHARTS=/path/to/cm93   # http://0.0.0.0:8080
 ```
+
+No charts at hand? Try `make serve CHARTS=demo`.
 
 ## Show the charts in Freeboard-SK
 

@@ -25,6 +25,7 @@ make charts CM93_DIR=/path/to/cm93
 ```
 
 Tests on real charts use the same directory, and are skipped without it. CM93 data is
-proprietary, so it must not be committed and CI runs without it.
+proprietary, so it must not be committed. CI uses the [demo chart](../demo/README.md)
+only.
 
 [audit.md](audit.md) lists known problems and what has been fixed.
