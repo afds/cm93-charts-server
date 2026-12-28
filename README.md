@@ -17,9 +17,8 @@ You need a Rust toolchain and your own CM93 v2 charts: the directory that
 contains `CM93OBJ.DIC`.
 
 ```bash
-make charts CM93_DIR=/path/to/cm93   # once: links ./charts to your dataset
 make build
-make serve                           # http://0.0.0.0:8080
+make serve CHARTS=/path/to/cm93   # http://0.0.0.0:8080
 ```
 
 ## Show the charts in Freeboard-SK

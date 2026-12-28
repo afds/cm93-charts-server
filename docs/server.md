@@ -15,7 +15,7 @@ cm93-server <charts> [options]
 | `--cell-cache` | `CELLCACHE=` | `256` | Decoded chart files kept in memory. More makes panning faster and uses more RAM |
 | `--dictionary` | – | found automatically | Directory with `CM93OBJ.DIC` |
 
-For example, `make serve LISTEN=0.0.0.0:9000 DETAIL=2`. Browsers keep tiles for
+For example, `make serve CHARTS=/path/to/cm93 LISTEN=0.0.0.0:9000 DETAIL=2`. Browsers keep tiles for
 five minutes, so a change of `--detail` may take that long to show.
 
 `--cell-cache` counts files, not bytes, so memory use depends on how dense the

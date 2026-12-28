@@ -17,7 +17,14 @@ make check    # formatting, clippy and all tests
 make help     # every target
 ```
 
-Tests on real charts use `./charts`, and are skipped without it. CM93 data is
+To avoid giving `CHARTS=` each time, link your charts once. Every target then uses
+`./charts`:
+
+```bash
+make charts CM93_DIR=/path/to/cm93
+```
+
+Tests on real charts use the same directory, and are skipped without it. CM93 data is
 proprietary, so it must not be committed and CI runs without it.
 
 [audit.md](audit.md) lists known problems and what has been fixed.
