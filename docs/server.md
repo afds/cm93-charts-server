@@ -1,0 +1,63 @@
+# Server
+
+## Options
+
+```bash
+cm93-server <charts> [options]
+```
+
+| Option | `make serve` | Default | Meaning |
+|--------|--------------|---------|---------|
+| `--listen` | `LISTEN=` | `0.0.0.0:8080` | Address and port |
+| `--min-zoom` | `MINZOOM=` | `0` | Lowest zoom served |
+| `--max-zoom` | `MAXZOOM=` | `16` | Highest zoom served |
+| `--detail` | `DETAIL=` | `0` | From `-5` to `5`. Higher shows finer charts when zoomed out, but is more cluttered and slower |
+| `--cell-cache` | `CELLCACHE=` | `256` | Decoded chart files kept in memory. More makes panning faster and uses more RAM |
+| `--dictionary` | – | found automatically | Directory with `CM93OBJ.DIC` |
+
+For example, `make serve LISTEN=0.0.0.0:9000 DETAIL=2`. Browsers keep tiles for
+five minutes, so a change of `--detail` may take that long to show.
+
+`--cell-cache` counts files, not bytes, so memory use depends on how dense the
+charts are.
+
+## Routes
+
+| Path | Returns |
+|------|---------|
+| `/tiles/{z}/{x}/{y}.pbf` | A gzipped vector tile (MVT); `204` when empty, `404` outside the zoom range |
+| `/style.json` | A MapLibre style that uses this server |
+| `/tilejson.json` | TileJSON 3.0 metadata |
+| `/fonts/{fontstack}/{range}.pbf` | Glyphs for the style: Noto Sans, Latin only ([OFL](../crates/cm93-server/fonts/OFL.txt)) |
+| `/healthz`, `/readyz` | Liveness and readiness |
+
+Any website may fetch the tiles (CORS is open), and there is no login. Keep the
+server on your own network.
+
+## SignalK over HTTPS
+
+The browser then blocks plain HTTP tiles. In the chart provider's settings, turn
+**Proxy through signalk server** on and **Cache proxied tiles** off.
+
+## How charts are chosen
+
+CM93 covers the same place at up to eight scales, from world overview (Z) to
+harbour (G). The zoom picks one, using OpenCPN's thresholds:
+
+| Zoom | 0–5 | 6–8 | 9 | 10 | 11–12 | 13–14 | 15 | 16+ |
+|------|-----|-----|---|----|-------|-------|----|-----|
+| Scale | Z | A | B | C | D | E | F | G |
+
+That scale is drawn first. Each coarser one then fills only the area still without
+land or water. If the dataset holds several editions of a chart file, the newest
+is used.
+
+Tile layers are named by S-57 class (`DEPARE`, `BOYLAT`, …) with S-57 attributes,
+depths in metres. Aids to navigation without a name are labelled from their
+description, leaving out what they merely look like ("Metal", "Height: 8m"); the
+full text stays in `INFORM`.
+
+## Limits of Freeboard-SK
+
+Freeboard-SK does not draw area fill patterns, draws complex lines as plain
+dashes, and rounds soundings to whole metres until about zoom 15 (2.6 m reads 3).
