@@ -47,7 +47,14 @@ jobs:
       - name: Install it and fetch a tile
         run: |
           sudo apt-get install -y ./target/debian/*_${{ matrix.arch }}.deb
-          sudo cp demo/*.DIC demo/US* /var/lib/cm93/
+          # Charts in a private directory, read by the service as their owner.
+          mkdir -m 700 "$HOME/my charts"
+          cp demo/*.DIC demo/US* "$HOME/my charts/"
+          sudo sed -i "s|^CM93_CHARTS=.*|CM93_CHARTS=$HOME/my charts|" /etc/default/cm93-server
+          sudo mkdir /etc/systemd/system/cm93-server.service.d
+          printf '[Service]\nDynamicUser=no\nUser=%s\n' "$(id -un)" |
+            sudo tee /etc/systemd/system/cm93-server.service.d/override.conf
+          sudo systemctl daemon-reload
           sudo systemctl restart cm93-server
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
             http://localhost:8080/readyz
@@ -55,6 +62,15 @@ jobs:
             http://localhost:8080/tiles/12/1236/1528.pbf)
           [ "$code" = 200 ] && [ -s tile.pbf ]
           cm93 --version
+
+          # As installed, with charts that every user can read.
+          sudo rm -r /etc/systemd/system/cm93-server.service.d
+          sudo cp -r demo /srv/cm93
+          sudo sed -i "s|^CM93_CHARTS=.*|CM93_CHARTS=/srv/cm93|" /etc/default/cm93-server
+          sudo systemctl daemon-reload
+          sudo systemctl restart cm93-server
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+            http://localhost:8080/readyz
           sudo apt-get remove -y cm93-rs
           ! systemctl is-active cm93-server
       - name: Show the service log

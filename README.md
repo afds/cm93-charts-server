@@ -29,11 +29,12 @@ Ubuntu 22.04, or newer.
 
 ```bash
 sudo apt install ./cm93-rs_*.deb
-sudo cp -r --no-preserve=mode /path/to/cm93/. /var/lib/cm93/
+sudo nano /etc/default/cm93-server   # set CM93_CHARTS=/path/to/cm93
 sudo systemctl restart cm93-server   # http://<host>:8080, also after a reboot
 ```
 
-To keep the charts elsewhere or change options, edit `/etc/default/cm93-server`.
+If the charts are in your home directory, the service also needs
+[permission to read them](docs/server.md#as-a-service).
 
 ## Run from source
 

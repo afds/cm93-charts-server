@@ -33,10 +33,23 @@ pub struct ServerConfig {
 /// Build shared [`AppState`]: load the dictionary, discover + index cells, and
 /// assemble the render context.
 pub fn build_state(config: ServerConfig) -> Result<Arc<AppState>> {
+    // Otherwise a mistyped or unreadable path is reported as a missing dictionary.
+    let source = &config.source;
+    if source.is_file() {
+        std::fs::File::open(source).map(drop)
+    } else {
+        std::fs::read_dir(source).map(drop)
+    }
+    .with_context(|| format!("cannot read the charts at {}", source.display()))?;
+
     let dict_dir = match &config.dictionary_dir {
         Some(d) => d.clone(),
-        None => discover_dictionary(&config.source)
-            .context("could not find CM93OBJ.DIC under source; pass --dictionary")?,
+        None => discover_dictionary(&config.source).with_context(|| {
+            format!(
+                "no CM93OBJ.DIC in or below {}; pass --dictionary",
+                source.display()
+            )
+        })?,
     };
     let mut dictionary = Dictionary::default();
     if !dictionary.load(&dict_dir) {

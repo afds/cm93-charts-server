@@ -18,14 +18,29 @@ cm93-server <charts> [options]
 For example, `make serve CHARTS=/path/to/cm93 LISTEN=0.0.0.0:9000 DETAIL=2`. Browsers keep tiles for
 five minutes, so a change of `--detail` may take that long to show.
 
-The Debian package runs the server as the `cm93-server` service. Put options in
-`CM93_OPTIONS` in `/etc/default/cm93-server`, then run
-`sudo systemctl restart cm93-server`. Its messages are in `journalctl -u cm93-server`.
-The service has its own user, so every user must be able to read the charts; those
-in a home directory often are not.
-
 `--cell-cache` counts files, not bytes, so memory use depends on how dense the
 charts are.
+
+## As a service
+
+The Debian package runs the server as the `cm93-server` service. Its settings are in
+`/etc/default/cm93-server`: `CM93_CHARTS` is the charts directory, and `CM93_OPTIONS`
+takes the options above. To apply changes and see what the server says:
+
+```bash
+sudo systemctl restart cm93-server
+journalctl -u cm93-server
+```
+
+The service runs as its own user, which cannot look into most home directories
+("Permission denied"). If your charts are in one, let it run as you: run
+`sudo systemctl edit cm93-server`, add these lines with your user name, and restart it.
+
+```ini
+[Service]
+DynamicUser=no
+User=pi
+```
 
 ## Routes
 

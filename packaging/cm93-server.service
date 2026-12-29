@@ -7,7 +7,9 @@ After=network.target
 EnvironmentFile=/etc/default/cm93-server
 ExecStart=/usr/bin/cm93-server $CM93_OPTIONS ${CM93_CHARTS}
 Restart=on-failure
-RestartSec=5
+RestartSec=10
+# Wrong or missing settings: trying again does not help.
+RestartPreventExitStatus=2
 # Runs as its own unprivileged user, with the file system read-only.
 DynamicUser=yes
 
