@@ -6,7 +6,6 @@ license.workspace = true
 description = "Bins, quantizes, and encodes normalized CM93 features into Mapbox Vector Tiles."
 
 [dependencies]
-cm93-decode = { path = "../cm93-decode" }
 cm93-normalize = { path = "../cm93-normalize" }
 prost.workspace = true
 i_overlay.workspace = true

@@ -10,8 +10,3 @@ cm93-tile = { path = "../cm93-tile" }
 rusqlite.workspace = true
 flate2.workspace = true
 thiserror.workspace = true
-
-[dev-dependencies]
-cm93-decode = { path = "../cm93-decode" }
-cm93-normalize = { path = "../cm93-normalize" }
-flate2.workspace = true

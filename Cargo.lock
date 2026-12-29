@@ -237,8 +237,6 @@ dependencies = [
 name = "cm93-mbtiles"
 version = "0.1.0"
 dependencies = [
- "cm93-decode",
- "cm93-normalize",
  "cm93-tile",
  "flate2",
  "rusqlite",
@@ -277,7 +275,6 @@ dependencies = [
 name = "cm93-tile"
 version = "0.1.0"
 dependencies = [
- "cm93-decode",
  "cm93-normalize",
  "i_overlay",
  "prost",
