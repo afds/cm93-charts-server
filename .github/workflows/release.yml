@@ -36,7 +36,8 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME, but Cargo.toml says $version"
             exit 1
           fi
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
       - name: Test
         run: cargo test --workspace --locked
       - name: Build the package
