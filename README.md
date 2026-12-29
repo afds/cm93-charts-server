@@ -61,4 +61,4 @@ ticked under **Settings → Map → Vector Charts → Layers**.
 - [Other uses](docs/other-uses.md): QGIS, MapLibre and MBTiles files
 - [Development](docs/development.md): code layout, tests and known problems
 
-Licensed under Apache-2.0.
+Licensed under [Apache-2.0](LICENSE).
