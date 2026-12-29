@@ -28,4 +28,8 @@ Tests on real charts use the same directory, and are skipped without it. CM93 da
 proprietary, so it must not be committed. CI uses the [demo chart](../demo/README.md)
 only.
 
-[audit.md](audit.md) lists known problems and what has been fixed.
+## Known problems
+
+- The cell cache is limited by the number of cells, not by memory, and finished
+  tiles are not cached.
+- Compressed (`.xz`) cells and cells with lowercase extensions are ignored.
