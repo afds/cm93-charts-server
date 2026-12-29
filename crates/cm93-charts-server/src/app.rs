@@ -19,7 +19,7 @@ use cm93_normalize::opencpn::{is_named_by_text, s57_class, s57_object_code};
 use serde_json::{Value, json};
 use tower_http::cors::{Any, CorsLayer};
 
-use crate::render::{RenderContext, render_tile};
+use crate::render::{RenderContext, has_id, render_tile};
 use crate::style::build_style;
 
 /// Shared server state.
@@ -162,6 +162,10 @@ fn vector_layers(dictionary: &Dictionary) -> Vec<Value> {
         }
         if s57_object_code(class).is_some() {
             fields.insert("OBJL", "Number");
+        }
+        if has_id(class) {
+            fields.insert("RCID", "Number");
+            fields.insert("LNAM", "String");
         }
         for attribute in attributes {
             // Matches what `FeatureNormalizer::opencpn` decodes to.

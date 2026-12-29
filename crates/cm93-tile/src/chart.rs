@@ -145,7 +145,6 @@ enum TileGeometry {
 /// feature itself cannot be borrowed while more bands are being loaded.
 struct Drawn {
     source: (usize, usize, usize),
-    id: usize,
     geometry_type: GeomType,
     commands: Vec<u32>,
 }
@@ -176,7 +175,6 @@ pub fn encode_chart_tile(
     let mut loaded: Vec<Vec<Arc<Vec<ChartFeature>>>> = Vec::new();
     let mut drawn: Vec<Drawn> = Vec::new();
     let mut gap: Option<Gap> = None;
-    let mut next_id = 0;
     let mut any_drawable = false;
 
     for band in bands {
@@ -184,8 +182,6 @@ pub fn encode_chart_tile(
         let gap_tree = gap.as_ref().map(Gap::tree);
         for (cell_index, cell) in band.iter().enumerate() {
             for (feature_index, feature) in cell.iter().enumerate() {
-                let id = next_id;
-                next_id += 1;
                 // A feature may reach the tile from across the antimeridian.
                 for turn in [0.0, 1.0, -1.0] {
                     let Some(mut geometry) = cut_to_tile(feature, &tile, turn) else {
@@ -204,7 +200,6 @@ pub fn encode_chart_tile(
                     let (geometry_type, commands) = encode(&geometry);
                     drawn.push(Drawn {
                         source: (loaded.len(), cell_index, feature_index),
-                        id,
                         geometry_type,
                         commands,
                     });
@@ -227,13 +222,13 @@ pub fn encode_chart_tile(
     // Sorted layers keep the output deterministic.
     let mut layers: BTreeMap<&str, Vec<TileLayerFeature>> = BTreeMap::new();
     for d in drawn {
-        let (band, cell, feature) = d.source;
-        let feature = &loaded[band][cell][feature];
+        let (band, cell, source_index) = d.source;
+        let feature = &loaded[band][cell][source_index];
         layers
             .entry(&feature.layer)
             .or_default()
             .push(TileLayerFeature {
-                source_index: d.id,
+                source_index,
                 geometry_type: d.geometry_type,
                 attributes: &feature.attributes,
                 geometry_commands: d.commands,
@@ -244,6 +239,11 @@ pub fn encode_chart_tile(
     let mut out = Tile::default();
     for (name, features) in &layers {
         build_tile_layer(&mut out, EXTENT as u32, name, features, |_| {});
+    }
+    // An index means nothing outside its cell, and Freeboard-SK shows no details for
+    // features that have a numeric id.
+    for feature in out.layers.iter_mut().flat_map(|l| &mut l.features) {
+        feature.id = None;
     }
     Some(out)
 }

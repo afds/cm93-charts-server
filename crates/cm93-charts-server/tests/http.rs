@@ -246,9 +246,9 @@ async fn tilejson_lists_vector_layers_from_the_dictionary() {
     assert_eq!(
         json["vector_layers"],
         serde_json::json!([
-            { "id": "BOYLAT", "fields": { "CATLAM": "Number", "COLOUR": "String" } },
+            { "id": "BOYLAT", "fields": { "CATLAM": "Number", "COLOUR": "String", "RCID": "Number", "LNAM": "String" } },
             { "id": "DEPARE", "fields": { "DRVAL1": "Number", "OBJL": "Number", "OBJNAM": "String" } },
-            { "id": "ODDITY", "fields": { "OBJNAM": "String" } },
+            { "id": "ODDITY", "fields": { "OBJNAM": "String", "RCID": "Number", "LNAM": "String" } },
             { "id": "SOUNDG", "fields": { "DEPTH": "Number", "OBJNAM": "String" } },
         ])
     );

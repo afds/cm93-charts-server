@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use cm93_decode::{CellLoad, Dictionary, load_cell};
-use cm93_normalize::{AttributeValue, FeatureNormalizer, NormalizedFeature};
+use cm93_normalize::{Attribute, AttributeValue, FeatureNormalizer, NormalizedFeature};
 use cm93_tile::{ChartFeature, TileCoordinate, encode_chart_tile, tile_bounds};
 use flate2::Compression;
 use flate2::write::GzEncoder;
@@ -53,8 +53,11 @@ impl CellCache {
 
         // Load outside the lock.
         // Failures are cached as empty, so each is logged once per cache life.
+        let cell_name = key.file_name().unwrap_or_default().to_string_lossy();
         let features: Vec<ChartFeature> = newest_edition(&cell.editions, dict)
             .into_iter()
+            .enumerate()
+            .map(|(index, feature)| with_id(feature, &cell_name, index))
             .filter_map(ChartFeature::new)
             .collect();
         let arc = Arc::new(features);
@@ -74,6 +77,34 @@ impl CellCache {
         inner.map.insert(key.clone(), arc.clone());
         arc
     }
+}
+
+/// Classes with very many objects, which nobody taps for details.
+const WITHOUT_ID: [&str; 6] = ["SOUNDG", "DEPARE", "DEPCNT", "DRGARE", "COALNE", "LNDARE"];
+
+/// Whether objects of `class` carry an `RCID` and `LNAM`.
+pub(crate) fn has_id(class: &str) -> bool {
+    !WITHOUT_ID.contains(&class)
+}
+
+/// Add the identifiers S-57 objects have and CM93 ones lack. Freeboard-SK shows
+/// details only for objects with an `RCID`, and tells them apart by `LNAM`.
+fn with_id(mut feature: NormalizedFeature, cell_name: &str, index: usize) -> NormalizedFeature {
+    if has_id(&feature.class_name) {
+        let number = index + 1;
+        let mut add = |key: &str, value| {
+            feature.attributes.push(Attribute {
+                key: key.to_string(),
+                value,
+            })
+        };
+        add("RCID", AttributeValue::Integer(number as i64));
+        add(
+            "LNAM",
+            AttributeValue::String(format!("{cell_name}.{number}")),
+        );
+    }
+    feature
 }
 
 /// Decode and normalize one cell file. A damaged cell yields what is readable.
@@ -187,7 +218,7 @@ mod tests {
     #[test]
     fn edition_date_is_the_latest_full_date() {
         let feature = |key: &str, value: &str| NormalizedFeature {
-            attributes: vec![cm93_normalize::Attribute {
+            attributes: vec![Attribute {
                 key: key.to_string(),
                 value: AttributeValue::String(value.to_string()),
             }],

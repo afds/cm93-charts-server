@@ -78,6 +78,9 @@ depths in metres. Aids to navigation without a name are labelled from their
 description, leaving out what they merely look like ("Metal", "Height: 8m"); the
 full text stays in `INFORM`.
 
+Objects also get an `RCID` and `LNAM`, without which Freeboard-SK shows no details when
+you tap them. These are made up from the chart file and the object's place in it.
+
 ## Limits of Freeboard-SK
 
 Freeboard-SK does not draw area fill patterns, draws complex lines as plain
