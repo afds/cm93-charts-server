@@ -1,6 +1,6 @@
 # cm93-charts-server
 
-Serves CM93 v2 vector charts as XYZ tiles to SignalK and
+Serves CM93 v2 vector charts as XYZ tiles to [SignalK](https://signalk.org) and
 [Freeboard-SK](https://github.com/SignalK/freeboard-sk).
 
 It reads the CM93 files directly and makes each tile when it is asked for, so
