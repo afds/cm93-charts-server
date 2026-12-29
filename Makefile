@@ -87,6 +87,10 @@ tile: $(CLI_BIN) ## Batch-render $(CHARTS) to an MBTiles file (OUT=, ZOOM=)
 inspect: $(CLI_BIN) ## Summarize $(CHARTS) feature classes (FORMAT=text|json)
 	$(CLI_BIN) inspect "$(CHARTS)" --format $(FORMAT)
 
+.PHONY: deb
+deb: build ## Build a Debian package into target/debian (needs cargo-deb)
+	$(CARGO) deb --package cm93-server --no-build
+
 .PHONY: clean
 clean: ## Remove build artifacts
 	$(CARGO) clean

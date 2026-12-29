@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+    # Where the service looks for charts unless told otherwise. Never removed.
+    mkdir -p /var/lib/cm93
+fi
+
+#DEBHELPER#

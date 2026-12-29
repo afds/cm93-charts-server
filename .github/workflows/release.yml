@@ -1,0 +1,88 @@
+name: Release
+
+# A version tag (v1.2.3) builds the Debian packages and attaches them to the GitHub
+# release of that version. Run by hand, it only builds and tests them.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          # The oldest Ubuntu available: packages need its glibc (2.35) or newer,
+          # which Raspberry Pi OS 12 has.
+          - arch: amd64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    name: package (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the version in Cargo.toml
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but Cargo.toml says $version"
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test
+        run: cargo test --workspace --locked
+      - name: Build the package
+        run: |
+          cargo install cargo-deb --version 3.8.0 --locked
+          make deb
+      - name: Install it and fetch a tile
+        run: |
+          sudo apt-get install -y ./target/debian/*_${{ matrix.arch }}.deb
+          sudo cp demo/*.DIC demo/US* /var/lib/cm93/
+          sudo systemctl restart cm93-server
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+            http://localhost:8080/readyz
+          code=$(curl --silent --output tile.pbf --write-out '%{http_code}' \
+            http://localhost:8080/tiles/12/1236/1528.pbf)
+          [ "$code" = 200 ] && [ -s tile.pbf ]
+          cm93 --version
+          sudo apt-get remove -y cm93-rs
+          ! systemctl is-active cm93-server
+      - name: Show the service log
+        if: failure()
+        run: journalctl -u cm93-server --no-pager
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deb-${{ matrix.arch }}
+          path: target/debian/*.deb
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: deb-*
+          merge-multiple: true
+      - name: Attach the packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum *.deb > SHA256SUMS
+          # The release exists already when the tag was made on the releases page.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          gh release upload "$GITHUB_REF_NAME" *.deb SHA256SUMS --clobber

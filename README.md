@@ -19,10 +19,25 @@ The pictures show the [demo chart](demo/README.md), made from NOAA charts.
 > Not for navigation. The charts may be out of date, and the drawing has not
 > been fully checked against OpenCPN.
 
-## Quick start
+## Install
 
-You need a Rust toolchain and your own CM93 v2 charts: the directory that
-contains `CM93OBJ.DIC`.
+You need your own CM93 v2 charts: the directory that contains `CM93OBJ.DIC`.
+
+Download the package from [Releases](https://github.com/afds/cm93-rs/releases):
+`arm64` for a Raspberry Pi, `amd64` for a PC. It needs 64-bit Raspberry Pi OS 12,
+Ubuntu 22.04, or newer.
+
+```bash
+sudo apt install ./cm93-rs_*.deb
+sudo cp -r --no-preserve=mode /path/to/cm93/. /var/lib/cm93/
+sudo systemctl restart cm93-server   # http://<host>:8080, also after a reboot
+```
+
+To keep the charts elsewhere or change options, edit `/etc/default/cm93-server`.
+
+## Run from source
+
+With a Rust toolchain:
 
 ```bash
 make build

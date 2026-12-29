@@ -3,7 +3,8 @@ name = "cm93-server"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Runtime CM93 vector tile server (XYZ / TileJSON) over an axum HTTP API."
+repository = "https://github.com/afds/cm93-rs"
+description = "CM93 chart tile server for SignalK and Freeboard-SK"
 
 [[bin]]
 name = "cm93-server"
@@ -27,3 +28,27 @@ prost.workspace = true
 reqwest = { version = "0.12", default-features = false, features = ["blocking"] }
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
+
+# Debian package with the server, its service and the `cm93` command (`make deb`).
+[package.metadata.deb]
+name = "cm93-rs"
+revision = ""
+maintainer = "Deniss Afonin <364813+afds@users.noreply.github.com>"
+copyright = "Deniss Afonin"
+license-file = ["../../LICENSE", "0"]
+extended-description = """\
+Serves CM93 v2 vector charts as XYZ tiles to SignalK and Freeboard-SK, and
+converts them to MBTiles files. The charts are not included."""
+section = "net"
+priority = "optional"
+depends = "$auto"
+assets = [
+    ["target/release/cm93-server", "usr/bin/", "755"],
+    ["../../target/release/cm93", "usr/bin/", "755"],
+    ["../../packaging/cm93-server.default", "etc/default/cm93-server", "644"],
+    ["../../README.md", "usr/share/doc/cm93-rs/", "644"],
+    ["fonts/OFL.txt", "usr/share/doc/cm93-rs/fonts-OFL.txt", "644"],
+]
+conf-files = ["/etc/default/cm93-server"]
+maintainer-scripts = "../../packaging/"
+systemd-units = { unit-name = "cm93-server", unit-scripts = "../../packaging/", enable = true, start = false, restart-after-upgrade = true, stop-on-upgrade = false }

@@ -1,0 +1,15 @@
+[Unit]
+Description=CM93 chart tile server
+Documentation=https://github.com/afds/cm93-rs
+After=network.target
+
+[Service]
+EnvironmentFile=/etc/default/cm93-server
+ExecStart=/usr/bin/cm93-server $CM93_OPTIONS ${CM93_CHARTS}
+Restart=on-failure
+RestartSec=5
+# Runs as its own unprivileged user, with the file system read-only.
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target

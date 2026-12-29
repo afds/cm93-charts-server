@@ -28,6 +28,22 @@ Tests on real charts use the same directory, and are skipped without it. CM93 da
 proprietary, so it must not be committed. CI uses the [demo chart](../demo/README.md)
 only.
 
+## Releases
+
+1. Set `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and commit.
+2. Tag that commit and push the tag:
+
+   ```bash
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+GitHub Actions then builds, installs and tries the packages for `amd64` and `arm64`,
+and attaches them to a release of that version. It stops if the tag and `Cargo.toml`
+disagree. Started by hand, the Release workflow only builds and tests.
+
+`make deb` builds a package for your own machine (`cargo install cargo-deb` first).
+
 ## Known problems
 
 - The cell cache is limited by the number of cells, not by memory, and finished
