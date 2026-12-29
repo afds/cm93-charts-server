@@ -1,4 +1,4 @@
-# cm93-rs — build / test / run helpers.
+# cm93-charts-server — build / test / run helpers.
 #
 # Override any variable on the command line, e.g.:
 #   make serve CHARTS=/path/to/cm93 LISTEN=0.0.0.0:9000 MAXZOOM=14
@@ -24,7 +24,7 @@ DETAIL    ?= 0
 export CM93_REAL_CHART_DIR ?= $(abspath $(CHARTS))
 
 CARGO ?= cargo
-SERVER_BIN := target/release/cm93-server
+SERVER_BIN := target/release/cm93-charts-server
 CLI_BIN    := target/release/cm93
 
 .DEFAULT_GOAL := help
@@ -89,7 +89,7 @@ inspect: $(CLI_BIN) ## Summarize $(CHARTS) feature classes (FORMAT=text|json)
 
 .PHONY: deb
 deb: build ## Build a Debian package into target/debian (needs cargo-deb)
-	$(CARGO) deb --package cm93-server --no-build
+	$(CARGO) deb --package cm93-charts-server --no-build
 
 .PHONY: clean
 clean: ## Remove build artifacts
@@ -104,7 +104,7 @@ FORMAT ?= text
 
 # Build the binaries on demand so `make serve` / `make tile` just work.
 $(SERVER_BIN):
-	$(CARGO) build --release -p cm93-server
+	$(CARGO) build --release -p cm93-charts-server
 
 $(CLI_BIN):
 	$(CARGO) build --release -p cm93-cli

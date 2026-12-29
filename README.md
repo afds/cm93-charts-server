@@ -1,4 +1,4 @@
-# cm93-rs
+# cm93-charts-server
 
 Serves CM93 v2 vector charts as XYZ tiles to SignalK and
 [Freeboard-SK](https://github.com/SignalK/freeboard-sk).
@@ -23,14 +23,14 @@ The pictures show the [demo chart](demo/README.md), made from NOAA charts.
 
 You need your own CM93 v2 charts: the directory that contains `CM93OBJ.DIC`.
 
-Download the package from [Releases](https://github.com/afds/cm93-rs/releases):
+Download the package from [Releases](https://github.com/afds/cm93-charts-server/releases):
 `arm64` for a Raspberry Pi, `amd64` for a PC. It needs 64-bit Raspberry Pi OS 12,
 Ubuntu 22.04, or newer.
 
 ```bash
-sudo apt install ./cm93-rs_*.deb
-sudo nano /etc/default/cm93-server   # set CM93_CHARTS=/path/to/cm93
-sudo systemctl restart cm93-server   # http://<host>:8080, also after a reboot
+sudo apt install ./cm93-charts-server_*.deb
+sudo nano /etc/default/cm93-charts-server   # set CM93_CHARTS=/path/to/cm93
+sudo systemctl restart cm93-charts-server   # http://<host>:8080, also after a reboot
 ```
 
 If the charts are in your home directory, the service also needs

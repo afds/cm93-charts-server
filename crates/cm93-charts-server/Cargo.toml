@@ -1,13 +1,13 @@
 [package]
-name = "cm93-server"
+name = "cm93-charts-server"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/afds/cm93-rs"
+repository = "https://github.com/afds/cm93-charts-server"
 description = "CM93 chart tile server for SignalK and Freeboard-SK"
 
 [[bin]]
-name = "cm93-server"
+name = "cm93-charts-server"
 path = "src/main.rs"
 
 [dependencies]
@@ -31,7 +31,7 @@ http-body-util = "0.1"
 
 # Debian package with the server, its service and the `cm93` command (`make deb`).
 [package.metadata.deb]
-name = "cm93-rs"
+name = "cm93-charts-server"
 revision = ""
 maintainer = "Deniss Afonin <364813+afds@users.noreply.github.com>"
 copyright = "Deniss Afonin"
@@ -42,13 +42,16 @@ converts them to MBTiles files. The charts are not included."""
 section = "net"
 priority = "optional"
 depends = "$auto"
+# The name of this package in v0.1.0.
+conflicts = "cm93-rs"
+replaces = "cm93-rs"
 assets = [
-    ["target/release/cm93-server", "usr/bin/", "755"],
+    ["target/release/cm93-charts-server", "usr/bin/", "755"],
     ["../../target/release/cm93", "usr/bin/", "755"],
-    ["../../packaging/cm93-server.default", "etc/default/cm93-server", "644"],
-    ["../../README.md", "usr/share/doc/cm93-rs/", "644"],
-    ["fonts/OFL.txt", "usr/share/doc/cm93-rs/fonts-OFL.txt", "644"],
+    ["../../packaging/cm93-charts-server.default", "etc/default/cm93-charts-server", "644"],
+    ["../../README.md", "usr/share/doc/cm93-charts-server/", "644"],
+    ["fonts/OFL.txt", "usr/share/doc/cm93-charts-server/fonts-OFL.txt", "644"],
 ]
-conf-files = ["/etc/default/cm93-server"]
+conf-files = ["/etc/default/cm93-charts-server"]
 maintainer-scripts = "../../packaging/"
-systemd-units = { unit-name = "cm93-server", unit-scripts = "../../packaging/", enable = true, start = false, restart-after-upgrade = true, stop-on-upgrade = false }
+systemd-units = { unit-name = "cm93-charts-server", unit-scripts = "../../packaging/", enable = true, start = false, restart-after-upgrade = true, stop-on-upgrade = false }

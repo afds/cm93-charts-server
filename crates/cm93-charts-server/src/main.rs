@@ -1,4 +1,4 @@
-//! `cm93-server` binary: serve CM93 vector tiles over HTTP.
+//! `cm93-charts-server` binary: serve CM93 vector tiles over HTTP.
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -6,12 +6,12 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 use clap::Parser;
 
-use cm93_server::index::DETAIL_MAX;
-use cm93_server::{ServerConfig, build_state};
+use cm93_charts_server::index::DETAIL_MAX;
+use cm93_charts_server::{ServerConfig, build_state};
 
 #[derive(Parser)]
 #[command(
-    name = "cm93-server",
+    name = "cm93-charts-server",
     version,
     about = "CM93 runtime vector tile server"
 )]
@@ -64,7 +64,7 @@ async fn main() -> Result<()> {
         "indexed {} cells; listening on http://{addr}",
         state.ctx.index.len()
     );
-    let app = cm93_server::app::build_router(state);
+    let app = cm93_charts_server::app::build_router(state);
 
     let listener = tokio::net::TcpListener::bind(addr)
         .await

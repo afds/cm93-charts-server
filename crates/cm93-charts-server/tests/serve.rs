@@ -10,9 +10,9 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use cm93_charts_server::render::{RenderContext, render_tile_pbf};
 use cm93_decode::{CellLoad, Dictionary, load_cell};
 use cm93_normalize::FeatureNormalizer;
-use cm93_server::render::{RenderContext, render_tile_pbf};
 use cm93_tile::{BinningOptions, Tile, TileOptions, tile_features};
 use prost::Message;
 
@@ -68,11 +68,12 @@ fn build_ctx(
     let mut dictionary = Dictionary::default();
     assert!(dictionary.load(dict_dir));
 
-    let index = cm93_server::index::CellIndex::build(std::slice::from_ref(&cell.to_path_buf()));
+    let index =
+        cm93_charts_server::index::CellIndex::build(std::slice::from_ref(&cell.to_path_buf()));
     let ctx = RenderContext {
         index,
         dictionary,
-        cell_cache: cm93_server::render::CellCache::new(16),
+        cell_cache: cm93_charts_server::render::CellCache::new(16),
         detail: 0,
     };
 
@@ -156,13 +157,13 @@ async fn http_serves_tiles_and_probes() {
         .find_map(|c| Some((c, render_tile_pbf(&ctx, c.z, c.x, c.y)?)))
         .expect("a populated tile");
 
-    let state = Arc::new(cm93_server::app::AppState {
+    let state = Arc::new(cm93_charts_server::app::AppState {
         ctx,
         base_url: "http://test".to_string(),
         min_zoom,
         max_zoom,
     });
-    let app = cm93_server::app::build_router(state);
+    let app = cm93_charts_server::app::build_router(state);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr: SocketAddr = listener.local_addr().unwrap();

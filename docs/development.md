@@ -6,7 +6,7 @@
 | `cm93-normalize` | Turns them into geographic features; `opencpn` holds the S-57 translation |
 | `cm93-tile` | Cuts features into vector tiles; `chart` combines the scales |
 | `cm93-mbtiles` | Writes MBTiles files |
-| `cm93-server` | The tile server |
+| `cm93-charts-server` | The tile server |
 | `cm93-cli` | The `cm93` command |
 
 Developed on Rust 1.96. After changing the code, run `make build`: `make serve`

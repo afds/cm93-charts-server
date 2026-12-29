@@ -3,7 +3,7 @@
 ## Options
 
 ```bash
-cm93-server <charts> [options]
+cm93-charts-server <charts> [options]
 ```
 
 | Option | `make serve` | Default | Meaning |
@@ -23,18 +23,18 @@ charts are.
 
 ## As a service
 
-The Debian package runs the server as the `cm93-server` service. Its settings are in
-`/etc/default/cm93-server`: `CM93_CHARTS` is the charts directory, and `CM93_OPTIONS`
+The Debian package runs the server as the `cm93-charts-server` service. Its settings are in
+`/etc/default/cm93-charts-server`: `CM93_CHARTS` is the charts directory, and `CM93_OPTIONS`
 takes the options above. To apply changes and see what the server says:
 
 ```bash
-sudo systemctl restart cm93-server
-journalctl -u cm93-server
+sudo systemctl restart cm93-charts-server
+journalctl -u cm93-charts-server
 ```
 
 The service runs as its own user, which cannot look into most home directories
 ("Permission denied"). If your charts are in one, let it run as you: run
-`sudo systemctl edit cm93-server`, add these lines with your user name, and restart it.
+`sudo systemctl edit cm93-charts-server`, add these lines with your user name, and restart it.
 
 ```ini
 [Service]
@@ -49,7 +49,7 @@ User=pi
 | `/tiles/{z}/{x}/{y}.pbf` | A gzipped vector tile (MVT); `204` when empty, `404` outside the zoom range |
 | `/style.json` | A MapLibre style that uses this server |
 | `/tilejson.json` | TileJSON 3.0 metadata |
-| `/fonts/{fontstack}/{range}.pbf` | Glyphs for the style: Noto Sans, Latin only ([OFL](../crates/cm93-server/fonts/OFL.txt)) |
+| `/fonts/{fontstack}/{range}.pbf` | Glyphs for the style: Noto Sans, Latin only ([OFL](../crates/cm93-charts-server/fonts/OFL.txt)) |
 | `/healthz`, `/readyz` | Liveness and readiness |
 
 Any website may fetch the tiles (CORS is open), and there is no login. Keep the

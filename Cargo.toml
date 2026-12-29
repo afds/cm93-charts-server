@@ -6,11 +6,11 @@ members = [
     "crates/cm93-tile",
     "crates/cm93-mbtiles",
     "crates/cm93-cli",
-    "crates/cm93-server",
+    "crates/cm93-charts-server",
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "Apache-2.0"
 

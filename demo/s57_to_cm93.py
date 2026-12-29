@@ -150,7 +150,7 @@ class Cell:
             geometry += b"".join(struct.pack("<HHH", *s) for s in self.soundings)
         geometry += b"".join(struct.pack("<HH", *p) for p in self.points)
         features = b"".join(self.features)
-        # Counts that cm93-rs does not read are left at zero.
+        # Counts that cm93-charts-server does not read are left at zero.
         header = struct.pack(
             "<8dHi8xHi4xH4xH24xi4x",
             *self.degrees,

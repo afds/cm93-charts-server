@@ -1,11 +1,11 @@
 [Unit]
 Description=CM93 chart tile server
-Documentation=https://github.com/afds/cm93-rs
+Documentation=https://github.com/afds/cm93-charts-server
 After=network.target
 
 [Service]
-EnvironmentFile=/etc/default/cm93-server
-ExecStart=/usr/bin/cm93-server $CM93_OPTIONS ${CM93_CHARTS}
+EnvironmentFile=/etc/default/cm93-charts-server
+ExecStart=/usr/bin/cm93-charts-server $CM93_OPTIONS ${CM93_CHARTS}
 Restart=on-failure
 RestartSec=10
 # Wrong or missing settings: trying again does not help.

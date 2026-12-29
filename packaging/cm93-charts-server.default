@@ -1,10 +1,10 @@
-# Settings of the cm93-server service. Apply changes with:
-#   sudo systemctl restart cm93-server
+# Settings of the cm93-charts-server service. Apply changes with:
+#   sudo systemctl restart cm93-charts-server
 
 # REQUIRED: the directory with your CM93 charts (CM93OBJ.DIC is in it or below it).
 # Example: CM93_CHARTS=/srv/cm93
 CM93_CHARTS=
 
 # More options, such as: --listen 0.0.0.0:9000 --detail 2
-# `cm93-server --help` lists them.
+# `cm93-charts-server --help` lists them.
 CM93_OPTIONS=

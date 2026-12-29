@@ -51,10 +51,10 @@ impl Default for MbtilesOptions {
         MbtilesOptions {
             output_path: PathBuf::new(),
             metadata: BTreeMap::new(),
-            name: "cm93-rs".to_string(),
+            name: "cm93-charts-server".to_string(),
             description: "CM93 vector tiles".to_string(),
             format: "pbf".to_string(),
-            generator: "cm93-rs".to_string(),
+            generator: "cm93-charts-server".to_string(),
             generator_options: String::new(),
             resume: false,
             batch_size: 256,

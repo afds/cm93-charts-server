@@ -215,44 +215,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c8d4a3bb8b1e0c1050499d1815f5ab16d04f0959b233085fb31653fbfc9d98f9"
 
 [[package]]
-name = "cm93-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "cm93-decode",
- "cm93-mbtiles",
- "cm93-normalize",
- "cm93-tile",
-]
-
-[[package]]
-name = "cm93-decode"
-version = "0.1.0"
-dependencies = [
- "thiserror",
-]
-
-[[package]]
-name = "cm93-mbtiles"
-version = "0.1.0"
-dependencies = [
- "cm93-tile",
- "flate2",
- "rusqlite",
- "thiserror",
-]
-
-[[package]]
-name = "cm93-normalize"
-version = "0.1.0"
-dependencies = [
- "cm93-decode",
-]
-
-[[package]]
-name = "cm93-server"
-version = "0.1.0"
+name = "cm93-charts-server"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -272,8 +236,44 @@ dependencies = [
 ]
 
 [[package]]
+name = "cm93-cli"
+version = "0.1.1"
+dependencies = [
+ "anyhow",
+ "clap",
+ "cm93-decode",
+ "cm93-mbtiles",
+ "cm93-normalize",
+ "cm93-tile",
+]
+
+[[package]]
+name = "cm93-decode"
+version = "0.1.1"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "cm93-mbtiles"
+version = "0.1.1"
+dependencies = [
+ "cm93-tile",
+ "flate2",
+ "rusqlite",
+ "thiserror",
+]
+
+[[package]]
+name = "cm93-normalize"
+version = "0.1.1"
+dependencies = [
+ "cm93-decode",
+]
+
+[[package]]
 name = "cm93-tile"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cm93-normalize",
  "i_overlay",
