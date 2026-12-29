@@ -1,8 +1,7 @@
 //! Geometry transform and assembly.
 //!
-//! Port of the geometry-building portion of `src/cm93/normalizer.cpp`:
-//! the inverse-Mercator point transform, dateline-continuity longitude
-//! adjustment, polyline assembly, and polygon ring assembly/validation.
+//! Geometry building: the inverse-Mercator point transform, dateline-continuity
+//! longitude adjustment, polyline assembly, and polygon ring assembly/validation.
 
 use cm93_decode::{Cell, Feature, Point2D, Point3D};
 
@@ -27,13 +26,12 @@ pub(crate) fn lonlat_equal(lhs: LonLat, rhs: LonLat) -> bool {
         && (lhs.lat - rhs.lat).abs() <= COORDINATE_EPSILON
 }
 
-/// Format a per-feature warning, matching the C++ `add_warning` text.
+/// Format a per-feature warning.
 pub(crate) fn warn(warnings: &mut Vec<String>, feature_index: usize, message: impl AsRef<str>) {
     warnings.push(format!("Feature {feature_index}: {}", message.as_ref()));
 }
 
 /// Inverse-Mercator transform of a raw cell point to lon/lat degrees.
-/// Mirrors `transform_point`.
 pub(crate) fn transform_point(cell: &Cell, point: Point2D) -> LonLat {
     let easting = cell.transform_x_origin + cell.transform_x_rate * point.x as f64;
     let northing = cell.transform_y_origin + cell.transform_y_rate * point.y as f64;
@@ -84,8 +82,8 @@ pub(crate) fn transform_point3d(cell: &Cell, point: Point3D) -> Position3D {
     }
 }
 
-/// Shift `lon` by whole turns so it stays within 180° of `previous`, keeping a
-/// polyline continuous across the antimeridian. Mirrors `adjust_longitude`.
+/// Shift `lon` by whole turns so it stays within 180° of `previous`, keeping a polyline
+/// continuous across the antimeridian.
 fn adjust_longitude(
     lon: f64,
     previous: Option<f64>,
@@ -125,8 +123,8 @@ fn adjust_longitude(
     adjusted
 }
 
-/// Assemble a polyline from a feature's geometry refs. Returns `None` when no
-/// usable points were produced. Mirrors `build_line_string`.
+/// Assemble a polyline from a feature's geometry refs. Returns `None` when no usable
+/// points were produced.
 pub(crate) fn build_line_string(
     cell: &Cell,
     feature: &Feature,
@@ -225,8 +223,8 @@ pub(crate) fn build_line_string(
     Some(line)
 }
 
-/// Assemble polygon rings from a feature's geometry refs. Segments are chained
-/// until a ring returns to its starting raw point. Mirrors `build_polygon`.
+/// Assemble polygon rings from a feature's geometry refs. Segments are chained until a
+/// ring returns to its starting raw point.
 pub(crate) fn build_polygon(
     cell: &Cell,
     feature: &Feature,
@@ -374,8 +372,7 @@ pub(crate) fn build_polygon(
     Some(polygon)
 }
 
-/// True when a line has at least two points that differ. Mirrors
-/// `has_distinct_points`.
+/// True when a line has at least two points that differ.
 pub(crate) fn has_distinct_points(line: &LineString) -> bool {
     if line.points.len() < 2 {
         return false;
@@ -384,7 +381,6 @@ pub(crate) fn has_distinct_points(line: &LineString) -> bool {
 }
 
 /// True when a ring's first and last points coincide (modulo longitude wrap).
-/// Mirrors `ring_is_closed`.
 pub(crate) fn ring_is_closed(ring: &LineString) -> bool {
     if ring.points.len() < 2 {
         return false;
@@ -395,8 +391,8 @@ pub(crate) fn ring_is_closed(ring: &LineString) -> bool {
     lon_diff.abs() <= COORDINATE_EPSILON && (first.lat - last.lat).abs() <= COORDINATE_EPSILON
 }
 
-/// IEEE-754 `remainder` (round-to-nearest), matching C++ `std::remainder`.
-/// Rust's `f64::rem_euclid`/`%` differ, so implement the round-half-to-even form.
+/// IEEE-754 `remainder` (round-to-nearest). Rust's `f64::rem_euclid`/`%` differ, so
+/// implement the round-half-to-even form.
 fn remainder(x: f64, y: f64) -> f64 {
     let quotient = (x / y).round_ties_even();
     x - quotient * y

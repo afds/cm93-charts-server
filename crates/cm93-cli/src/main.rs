@@ -1,8 +1,7 @@
 //! `cm93` command-line tiler.
 //!
-//! A subset of the C++ CLI (`src/main.cpp`): the `tile` and `inspect`
-//! subcommands, wiring decode → normalize → tile → MBTiles. The `--dictionary`
-//! is discovered automatically when not given.
+//! The `tile` and `inspect` subcommands, wiring decode → normalize → tile → MBTiles.
+//! The `--dictionary` is discovered automatically when not given.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -123,8 +122,8 @@ fn run_tile(dictionary: &Option<PathBuf>, args: &TileArgs) -> Result<()> {
     let normalizer = FeatureNormalizer::new();
     let (mut cells_ok, mut cells_failed, mut tiles_total) = (0u64, 0u64, 0u64);
 
-    // Ingest-cell → emit-tiles order. Overlapping cells last-write-wins, exactly
-    // as INSERT OR REPLACE in the C++ sink.
+    // Ingest-cell → emit-tiles order. Overlapping cells last-write-wins (the sink uses
+    // INSERT OR REPLACE).
     for cell_path in &cells {
         let cell = match load_cell(cell_path) {
             Ok(CellLoad::Complete(c)) | Ok(CellLoad::Truncated { cell: c, .. }) => c,

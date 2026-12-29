@@ -1,12 +1,7 @@
-//! Rust port of the C++ `cm93-tiler inspect --format json` aggregation, for
-//! parity testing. Walks a CM93 dataset, decodes + normalizes every cell, and
-//! prints per-class geometry-kind counts as JSON sorted by frequency.
+//! Walks a CM93 dataset, decodes + normalizes every cell, and prints per-class
+//! geometry-kind counts as JSON sorted by frequency.
 //!
 //!   cargo run -p cm93-normalize --example inspect -- <dir>
-//!
-//! The JSON shape matches `PrintInspectJson` in the C++ `main.cpp` closely
-//! enough to diff the `classes` array; floating bounds formatting may differ,
-//! so the parity harness compares the `classes` counts specifically.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -50,7 +45,7 @@ fn collect_cells(root: &Path) -> Vec<PathBuf> {
 }
 
 /// Find a dictionary directory: the source itself, or the nearest ancestor that
-/// contains CM93OBJ.DIC. Mirrors how the C++ resolves the dictionary.
+/// contains CM93OBJ.DIC.
 fn find_dictionary_dir(source: &Path) -> Option<Dictionary> {
     let mut dir = Some(source);
     while let Some(d) = dir {

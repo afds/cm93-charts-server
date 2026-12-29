@@ -1,11 +1,10 @@
 //! Attribute payload decoder.
 //!
-//! Port of `decode_attributes` in `src/cm93/normalizer.cpp`. A feature's
-//! attribute payload is a flat TLV stream: each entry is a 1-byte attribute id
-//! followed by a value whose width/encoding is determined by the attribute's
-//! type code in the dictionary (`B`/`I`/`G`/`W`/`R`/`S`/`C`/`L`). Decoding is
-//! tolerant: on truncation or an unknown type it records a warning and stops,
-//! keeping the attributes decoded so far.
+//! A feature's attribute payload is a flat TLV stream: each entry is a 1-byte attribute
+//! id followed by a value whose width/encoding is determined by the attribute's type
+//! code in the dictionary (`B`/`I`/`G`/`W`/`R`/`S`/`C`/`L`). Decoding is tolerant: on
+//! truncation or an unknown type it records a warning and stops, keeping the attributes
+//! decoded so far.
 
 use cm93_decode::{Dictionary, Feature};
 
@@ -31,13 +30,12 @@ impl<'a> AttributeCursor<'a> {
         self.remaining() >= bytes
     }
 
-    /// Bytes from the cursor forward (the C++ `ptr()` view).
+    /// Bytes from the cursor forward.
     fn rest(&self) -> &[u8] {
         &self.data[self.pos..]
     }
 
-    /// Advance by `bytes`, saturating at the end (mirrors the C++ `advance`,
-    /// which clamps when `bytes >= remaining`).
+    /// Advance by `bytes`, saturating at the end.
     fn advance(&mut self, bytes: usize) {
         if bytes >= self.remaining() {
             self.pos = self.data.len();
@@ -56,8 +54,8 @@ fn make_attribute_key(id: u8, name: &str) -> String {
     }
 }
 
-/// Read a NUL-terminated string from the cursor. On a missing terminator,
-/// consume the rest and warn. Mirrors `read_c_string`.
+/// Read a NUL-terminated string from the cursor. On a missing terminator, consume the
+/// rest and warn.
 fn read_c_string(
     cursor: &mut AttributeCursor,
     feature_index: usize,

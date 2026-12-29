@@ -1,6 +1,6 @@
-//! Unit tests for the normalizer, built on synthetic cells (no chart data
-//! needed). These pin the geometry transform, classification, and attribute
-//! TLV decoding behavior that the real-data parity harness exercises in bulk.
+//! Unit tests for the normalizer, built on synthetic cells (no chart data needed).
+//! These pin the geometry transform, classification, and attribute TLV decoding
+//! behavior that the real-data tests exercise in bulk.
 
 use cm93_decode::{
     Cell, Dictionary, Feature, FeatureGeometryRef, Point2D, Point3D, Point3DRecord, VectorRecord,

@@ -1,10 +1,9 @@
 //! MVT geometry command encoding.
 //!
-//! Port of `src/cm93/geometry_encoder.cpp`. Turns quantized geometry into the
-//! packed `MoveTo`/`LineTo`/`ClosePath` command+parameter integer stream the
-//! vector-tile spec defines (command integer = `(count << 3) | id`, parameters
-//! are zigzag-encoded deltas). Exterior rings are emitted clockwise, holes
-//! counter-clockwise.
+//! Turns quantized geometry into the packed `MoveTo`/`LineTo`/`ClosePath`
+//! command+parameter integer stream the vector-tile spec defines (command integer =
+//! `(count << 3) | id`, parameters are zigzag-encoded deltas). Exterior rings are
+//! emitted clockwise, holes counter-clockwise.
 
 use cm93_normalize::{LineString, LonLat, Polygon};
 
@@ -19,8 +18,7 @@ const CLOSE_PATH_ID: u32 = 7;
 const COMMAND_ID_MASK: u32 = 0x7;
 const MAX_COMMAND_COUNT: u32 = u32::MAX >> 3;
 
-/// Geometry encoding options: quantization plus (currently unused) epsilons
-/// kept for parity with the C++ struct.
+/// Geometry encoding options: quantization plus (currently unused) epsilons.
 #[derive(Debug, Clone, Copy)]
 pub struct GeometryEncodingOptions {
     pub quantization: QuantizationOptions,

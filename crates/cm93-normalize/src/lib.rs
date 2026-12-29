@@ -1,10 +1,9 @@
 //! CM93 feature normalization.
 //!
-//! Rust port of `src/cm93/normalizer.cpp`. Takes a decoded [`cm93_decode::Cell`]
-//! plus a [`cm93_decode::Dictionary`] and produces [`NormalizedFeature`]s:
-//! raw cell coordinates become geographic geometry (via inverse Mercator),
-//! object types resolve to class names, and the attribute TLV payload becomes
-//! typed [`Attribute`]s.
+//! Takes a decoded [`cm93_decode::Cell`] plus a [`cm93_decode::Dictionary`] and
+//! produces [`NormalizedFeature`]s: raw cell coordinates become geographic geometry
+//! (via inverse Mercator), object types resolve to class names, and the attribute TLV
+//! payload becomes typed [`Attribute`]s.
 //!
 //! Normalization is deliberately tolerant — out-of-range geometry indices,
 //! unclosed rings, and truncated attribute payloads produce a warning and drop
@@ -29,16 +28,15 @@ use geometry::{
     transform_point3d, warn,
 };
 
-/// Controls which fields the normalizer emits and whether geometryless features
-/// are dropped. Mirrors `FeatureNormalizer::Options`.
+/// Controls which fields the normalizer emits and whether geometryless features are
+/// dropped.
 #[derive(Debug, Clone, Copy)]
 pub struct Options {
     pub include_related_object_indices: bool,
     pub drop_empty_geometry: bool,
-    /// Read the data the way OpenCPN does instead of matching the C++ tiler
-    /// byte for byte: one point per sounding with a `DEPTH` in metres, enum
-    /// values kept as numbers, `COLMAR` translated to an S-57 `COLOUR`, and
-    /// the class and attribute changes in [`opencpn`].
+    /// Read the data the way OpenCPN does: one point per sounding with a `DEPTH` in
+    /// metres, enum values kept as numbers, `COLMAR` translated to an S-57 `COLOUR`,
+    /// and the class and attribute changes in [`opencpn`].
     pub opencpn: bool,
 }
 
@@ -59,7 +57,7 @@ pub struct NormalizeResult {
     pub warnings: Vec<String>,
 }
 
-/// Normalizes decoded CM93 features. Mirrors `cm93::FeatureNormalizer`.
+/// Normalizes decoded CM93 features.
 #[derive(Debug, Clone, Default)]
 pub struct FeatureNormalizer {
     options: Options,
@@ -149,7 +147,7 @@ impl FeatureNormalizer {
                 other => warn(
                     &mut result.warnings,
                     feature_index,
-                    // C++ prints uppercase hex with a "0x" prefix.
+                    // Uppercase hex with a "0x" prefix.
                     format!("Unsupported geometry type flag 0x{other:X}"),
                 ),
             }

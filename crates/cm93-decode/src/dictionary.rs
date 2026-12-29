@@ -1,18 +1,17 @@
 //! CM93 object/attribute dictionary.
 //!
-//! Port of `src/cm93/dictionary.cpp` + `include/cm93/dictionary.h`. The CM93
-//! dictionary files (`CM93OBJ.DIC`, `CM93ATTR.DIC` / `ATTRLUT.DIC`) are
-//! pipe-delimited text mapping numeric class/attribute IDs to names, geometry
-//! kinds, and attribute value types.
+//! The CM93 dictionary files (`CM93OBJ.DIC`, `CM93ATTR.DIC` / `ATTRLUT.DIC`) are
+//! pipe-delimited text mapping numeric class/attribute IDs to names, geometry kinds,
+//! and attribute value types.
 //!
 //! Two layouts exist in the wild and both are tolerated: production files are
 //! `NAME|ID|...` while older fixtures are `ID|NAME|...`. A row is interpreted by
-//! whichever of its first two tokens parses as an integer (`dictionary.cpp:292`).
+//! whichever of its first two tokens parses as an integer.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Geometry kind codes, matching the C++ `kGeometry*` constants.
+/// Geometry kind codes.
 pub const GEOMETRY_AREA: i32 = 3;
 pub const GEOMETRY_LINE: i32 = 2;
 pub const GEOMETRY_POINT: i32 = 1;
@@ -21,8 +20,8 @@ pub const GEOMETRY_UNKNOWN: i32 = -1;
 
 /// CM93 object and attribute metadata, indexed by numeric ID.
 ///
-/// Lookups that fall outside the populated range return the same defaults as
-/// the C++: empty names, `GEOMETRY_UNKNOWN`, and attribute type `'?'`.
+/// Lookups that fall outside the populated range return defaults: empty names,
+/// `GEOMETRY_UNKNOWN`, and attribute type `'?'`.
 #[derive(Debug, Default, Clone)]
 pub struct Dictionary {
     loaded: bool,
@@ -37,9 +36,9 @@ pub struct Dictionary {
 impl Dictionary {
     /// Load the dictionary from the CM93 files under `directory`.
     ///
-    /// Returns `true` when `CM93OBJ.DIC` is found and parsed. The attribute
-    /// dictionary is optional; `ATTRLUT.DIC` is preferred over the legacy
-    /// `CM93ATTR.DIC` when both exist (matching `dictionary.cpp:179-183`).
+    /// Returns `true` when `CM93OBJ.DIC` is found and parsed. The attribute dictionary
+    /// is optional; `ATTRLUT.DIC` is preferred over the legacy `CM93ATTR.DIC` when both
+    /// exist.
     pub fn load(&mut self, directory: &Path) -> bool {
         self.reset();
 
@@ -244,14 +243,14 @@ impl Dictionary {
                     break;
                 }
             }
-            // C++ unconditionally writes the resolved type (defaulting '?').
+            // Always write the resolved type (defaulting '?').
             self.attribute_types[index] = type_code;
         }
     }
 }
 
-/// Determine the `(id, name)` of a dictionary row by checking which of the
-/// first two tokens is an integer. Mirrors the C++ resolution in both parsers.
+/// Determine the `(id, name)` of a dictionary row by checking which of the first two
+/// tokens is an integer.
 fn resolve_index_and_name(tokens: &[String]) -> Option<(i32, String)> {
     if let Some(first) = parse_index(&tokens[0]) {
         let name = tokens.get(1).cloned().unwrap_or_default();
@@ -261,8 +260,7 @@ fn resolve_index_and_name(tokens: &[String]) -> Option<(i32, String)> {
     }
 }
 
-/// Parse a trimmed token as an `i32`, requiring the entire token be consumed
-/// (matching the C++ `from_chars` check `result.ptr == end`).
+/// Parse a trimmed token as an `i32`, requiring the entire token be consumed.
 fn parse_index(token: &str) -> Option<i32> {
     let token = token.trim();
     if token.is_empty() {
@@ -271,8 +269,8 @@ fn parse_index(token: &str) -> Option<i32> {
     token.parse::<i32>().ok()
 }
 
-/// Split a line on `|`, trimming whitespace from each field. A trailing `|`
-/// yields a final empty field, matching the C++ `split_pipe`.
+/// Split a line on `|`, trimming whitespace from each field. A trailing `|` yields a
+/// final empty field.
 fn split_pipe(line: &str) -> Vec<String> {
     line.split('|')
         .map(|part| part.trim().to_string())
@@ -291,7 +289,6 @@ fn decode_geometry_token(token: &str) -> i32 {
 }
 
 /// Map a CM93 attribute value-type name to its single-char code.
-/// Mirrors the `kAttributeMapping` table in `dictionary.cpp:110-118`.
 fn decode_attribute_value_type(token: &str) -> char {
     let upper = token.trim().to_ascii_uppercase();
     match upper.as_str() {
@@ -306,8 +303,7 @@ fn decode_attribute_value_type(token: &str) -> char {
     }
 }
 
-/// Find a dictionary file in `directory` by case-insensitive filename match,
-/// mirroring `find_dictionary_file` in the C++.
+/// Find a dictionary file in `directory` by case-insensitive filename match.
 fn find_dictionary_file(directory: &Path, target: &str) -> Option<PathBuf> {
     let lowered_target = target.to_ascii_lowercase();
     let entries = fs::read_dir(directory).ok()?;

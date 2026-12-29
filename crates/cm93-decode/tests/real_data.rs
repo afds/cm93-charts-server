@@ -1,7 +1,6 @@
 //! Loads cells from a real CM93 dataset to catch decoder/format mismatches that
-//! synthetic fixtures cannot exercise. Mirrors the C++
-//! `test/cell_loader_real_data_test.cpp`: skips (passes) when the chart
-//! directory is unavailable so CI without local data still passes.
+//! synthetic fixtures cannot exercise. Skips (passes) when the chart directory is
+//! unavailable so CI without local data still passes.
 //!
 //! Point it at a dataset with `CM93_REAL_CHART_DIR=/path cargo test`.
 

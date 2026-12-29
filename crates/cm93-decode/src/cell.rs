@@ -1,15 +1,13 @@
 //! CM93 cell loader.
 //!
-//! Port of `src/cm93/cell.cpp`. Reads a CM93 v2 cell file, de-obfuscates it via
-//! the [`crate::xor`] table, and parses the header, vector/point record tables,
-//! and the feature record table.
+//! Reads a CM93 v2 cell file, de-obfuscates it via the [`crate::xor`] table, and parses
+//! the header, vector/point record tables, and the feature record table.
 //!
-//! Because the XOR step is a stateless per-byte table lookup, this port reads
-//! the whole file and decodes it once up front, then walks it with a [`Cursor`].
-//! That is byte-for-byte equivalent to the C++ `read_and_decode`-per-field loop
-//! but keeps the control flow linear.
+//! Because the XOR step is a stateless per-byte table lookup, this reads the whole
+//! file and decodes it once up front, then walks it with a [`Cursor`]. That keeps the
+//! control flow linear.
 //!
-//! ## Quirks preserved from the C++ (do not "fix")
+//! ## Format quirks (do not "fix")
 //!
 //! * **`desc_len` over-counts by 4.** Every feature descriptor declares 4 more
 //!   bytes than appear in the stream. The attribute branch reads `desc_len - 5`
@@ -65,22 +63,18 @@ impl CellLoad {
     }
 }
 
-/// Why a feature table was truncated. The C++ collapses all of these into a
-/// silent `return true`; surfacing them lets the operator log which cells were
-/// truncated and why.
+/// Why a feature table was truncated. Surfacing these lets the operator log which cells
+/// were truncated and why.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TruncationReason {
-    /// A descriptor declared more bytes than exist in the whole file
-    /// (`cell.cpp:380-383`).
+    /// A descriptor declared more bytes than exist in the whole file.
     DescriptorExceedsFile {
         feature_index: usize,
         obj_desc_bytes: u16,
     },
-    /// An area's vertex count exceeded its descriptor budget
-    /// (`cell.cpp:407-415`).
+    /// An area's vertex count exceeded its descriptor budget.
     AreaElementCountExceedsBudget { feature_index: usize },
-    /// A line's vertex count exceeded its descriptor budget
-    /// (`cell.cpp:448-454`).
+    /// A line's vertex count exceeded its descriptor budget.
     LineElementCountExceedsBudget { feature_index: usize },
 }
 
@@ -94,8 +88,7 @@ pub enum CellError {
         source: std::io::Error,
     },
     /// A structural problem in the cell: short read, prolog mismatch, descriptor
-    /// underflow, or a budget invariant violated. Carries a human-readable
-    /// message mirroring the C++ error strings.
+    /// underflow, or a budget invariant violated. Carries a human-readable message.
     #[error("{0}")]
     Format(String),
 }
@@ -170,8 +163,7 @@ impl<'a> Cursor<'a> {
     }
 }
 
-/// Decrement `remaining` by `needed`, erroring on underflow. Mirrors the C++
-/// `ensure_remaining` helper.
+/// Decrement `remaining` by `needed`, erroring on underflow.
 fn ensure_remaining(
     remaining: &mut i32,
     needed: i32,
@@ -227,8 +219,8 @@ pub fn load_bounds(path: &Path) -> Result<[f64; 4]> {
     ])
 }
 
-/// Prolog: word0 (u16) + table1 (i32) + table2 (i32) must equal the file size.
-/// This is the cheap corruption gate the C++ applies first.
+/// Prolog: word0 (u16) + table1 (i32) + table2 (i32) must equal the file size. This is
+/// the cheap corruption gate, applied first.
 fn check_prolog(cur: &mut Cursor, file_size: u64) -> Result<()> {
     let prolog_word0 = cur.read_u16("prolog word0")?;
     let prolog_table1 = cur.read_i32("prolog table1 length")?;
@@ -284,7 +276,7 @@ pub fn parse_cell(decoded: &[u8]) -> Result<CellLoad> {
     h.m_78 = cur.read_i32("header m_78")?;
     h.m_7c = cur.read_i32("header m_7c")?;
 
-    // Negative-count guards (cell.cpp:169-195).
+    // Negative-count guards.
     if h.n_vector_record_points < 0 {
         return Err(CellError::Format(format!(
             "Header n_vector_record_points is negative: {}",

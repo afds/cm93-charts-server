@@ -4,10 +4,9 @@
 //! decode and project each (with a simple bounded cache), and render just that
 //! tile. The result is the gzipped MVT payload.
 //!
-//! NOTE: tiles differ from the batch CLI's, which stay byte-matched to the C++
-//! tiler. The server follows OpenCPN instead ([`FeatureNormalizer::opencpn`]),
-//! cuts geometry at the tile edge and combines scale bands
-//! ([`encode_chart_tile`]).
+//! NOTE: tiles differ from the batch CLI's. The server follows OpenCPN
+//! ([`FeatureNormalizer::opencpn`]), cuts geometry at the tile edge and combines scale
+//! bands ([`encode_chart_tile`]).
 
 use std::collections::{HashMap, VecDeque};
 use std::io::Write;

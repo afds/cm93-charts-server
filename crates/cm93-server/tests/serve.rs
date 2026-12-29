@@ -1,9 +1,9 @@
 //! Integration test: the HTTP server's tiles against the batch pipeline.
 //!
-//! Requires real chart data (gated on `CM93_REAL_CHART_DIR`); skips cleanly
-//! otherwise. The server cuts geometry at the tile edge and reads attributes
-//! as OpenCPN does, so its bytes differ from the batch tiles (which match the
-//! C++). For a single cell it must still draw the same features.
+//! Requires real chart data (gated on `CM93_REAL_CHART_DIR`); skips cleanly otherwise.
+//! The server cuts geometry at the tile edge and reads attributes as OpenCPN does, so
+//! its bytes differ from the batch tiles. For a single cell it must still draw the same
+//! features.
 
 use std::io::Read;
 use std::net::SocketAddr;

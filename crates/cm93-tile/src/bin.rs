@@ -1,9 +1,9 @@
 //! Feature-to-tile binning.
 //!
-//! Port of `src/cm93/binning.cpp`. For each normalized feature and each zoom in
-//! the configured range, computes which tiles the feature touches and records a
-//! reference. Uses a minimal wrapped longitude interval so features near the
-//! antimeridian bin to the smaller of the two possible spans.
+//! For each normalized feature and each zoom in the configured range, computes which
+//! tiles the feature touches and records a reference. Uses a minimal wrapped longitude
+//! interval so features near the antimeridian bin to the smaller of the two possible
+//! spans.
 
 use std::collections::BTreeMap;
 
@@ -66,9 +66,8 @@ fn geometry_type_label(feature: &NormalizedFeature) -> &'static str {
     }
 }
 
-/// Collect the representative lon/lat points used to bin a feature: all line
-/// vertices, all polygon ring vertices, or the single (3D) point. Mirrors the
-/// C++ `collect_points`.
+/// Collect the representative lon/lat points used to bin a feature: all line vertices,
+/// all polygon ring vertices, or the single (3D) point.
 fn collect_points(
     feature: &NormalizedFeature,
     feature_index: usize,
@@ -137,9 +136,8 @@ struct WrappedInterval {
     span: u32,
 }
 
-/// Find the minimal wrapped interval of tile columns covering `xs` (sorted,
-/// deduped) on a cyclic axis of `tiles_per_axis`. Mirrors the C++
-/// `minimal_wrapped_interval`: the interval starts just after the largest gap.
+/// Find the minimal wrapped interval of tile columns covering `xs` (sorted, deduped) on
+/// a cyclic axis of `tiles_per_axis`. The interval starts just after the largest gap.
 fn minimal_wrapped_interval(xs: &[u32], tiles_per_axis: u32) -> WrappedInterval {
     if xs.is_empty() || tiles_per_axis == 0 {
         return WrappedInterval { start: 0, span: 0 };
@@ -231,8 +229,7 @@ pub fn bin_normalized_features(
         return result;
     }
 
-    // BTreeMap keyed by (z,x,y) gives the same deterministic ordering as the
-    // C++ std::map with TileCoordinateLess.
+    // BTreeMap keyed by (z,x,y) gives a deterministic order.
     let mut tile_features: BTreeMap<TileCoordinate, Vec<FeatureReference>> = BTreeMap::new();
 
     for (feature_index, feature) in features.iter().enumerate() {

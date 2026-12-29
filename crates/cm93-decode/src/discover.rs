@@ -1,8 +1,7 @@
 //! Cell and dictionary discovery.
 //!
-//! Ports `DiscoverCells`, `IsCellFile`, and `DiscoverDictionary` from the C++
-//! `main.cpp`, shared by the CLI and the server. Cell files are recognized by extension; the dictionary is the
-//! directory containing `CM93OBJ.DIC`.
+//! Shared by the CLI and the server. Cell files are recognized by extension; the
+//! dictionary is the directory containing `CM93OBJ.DIC`.
 
 use std::path::{Path, PathBuf};
 
@@ -55,8 +54,8 @@ pub fn discover_cells(source: &Path) -> Vec<PathBuf> {
     cells
 }
 
-/// Find the directory containing `CM93OBJ.DIC` at or under `root` (if `root` is
-/// a file, search its parent). Mirrors `DiscoverDictionary`.
+/// Find the directory containing `CM93OBJ.DIC` at or under `root` (if `root` is a file,
+/// search its parent).
 pub fn discover_dictionary(root: &Path) -> Option<PathBuf> {
     if root.is_file() {
         return root.parent().and_then(discover_dictionary);

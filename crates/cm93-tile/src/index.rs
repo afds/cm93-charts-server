@@ -1,9 +1,7 @@
 //! Tile coordinate math.
 //!
-//! Port of `src/cm93/tile_index.cpp` plus the `TileCoordinate`/`GeoBounds`/
-//! `TileRange` types from `tiler.h`/`tile_index.h`. Standard XYZ Web Mercator
-//! tiling: longitude normalized to [-180, 180), latitude clamped to the
-//! Mercator limit.
+//! Standard XYZ Web Mercator tiling: longitude normalized to [-180, 180), latitude
+//! clamped to the Mercator limit.
 
 /// A z/x/y tile in the Web Mercator grid.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -100,7 +98,7 @@ pub fn tile_bounds(tile: &TileCoordinate) -> GeoBounds {
 }
 
 /// Inclusive tile range covering `bounds` at `zoom`. East/south are treated as
-/// exclusive by nudging them just inside, matching the C++ `TileRangeForBounds`.
+/// exclusive by nudging them just inside.
 pub fn tile_range_for_bounds(bounds: &GeoBounds, zoom: u32) -> TileRange {
     let exclusive_east = {
         let east_limit = HALF_TURN_DEGREES.next_down();

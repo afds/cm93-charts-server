@@ -1,8 +1,7 @@
 //! Coordinate quantization to tile-local integer grid.
 //!
-//! Port of `src/cm93/quantization.cpp`. Projects lon/lat into a tile's local
-//! `[0, extent]` integer grid, deduplicates consecutive points, closes polygon
-//! rings, and flags degenerate (collapsed) geometry.
+//! Projects lon/lat into a tile's local `[0, extent]` integer grid, deduplicates
+//! consecutive points, closes polygon rings, and flags degenerate (collapsed) geometry.
 
 use cm93_normalize::{LineString, Polygon};
 
@@ -96,7 +95,7 @@ fn resolve_extent(options: &QuantizationOptions) -> u32 {
 
 fn make_quantized_point(offset_x: f64, offset_y: f64, extent: u32) -> QuantizedPoint {
     let extent_d = extent as f64;
-    // C++ uses std::lround (round half away from zero).
+    // Rounds half away from zero.
     let rounded_x = (offset_x * extent_d).round() as i64;
     let rounded_y = (offset_y * extent_d).round() as i64;
     QuantizedPoint {

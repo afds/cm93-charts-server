@@ -1,6 +1,5 @@
 //! CM93 class-name → vector-tile layer-name mapping.
 //!
-//! Port of `LayerMapping()` and `DetermineLayerName()` in `src/cm93/tiler.cpp`.
 //! Known S-57 / CM93 class codes map to canonical snake_case layer names that
 //! downstream renderers (SignalK, Freeboard, MapLibre styles) expect. Unmapped
 //! classes fall back to a lowercased, space-to-underscore form of the class
@@ -11,9 +10,6 @@ use cm93_normalize::NormalizedFeature;
 /// Look up the canonical layer name for a CM93 class code, or `None` if it
 /// isn't in the mapping table.
 fn mapped_layer_name(class_name: &str) -> Option<&'static str> {
-    // The table is the same set of pairs as the C++ std::map; duplicate keys in
-    // the C++ source (e.g. VEGARE) carry identical values, so a flat match is
-    // equivalent.
     let name = match class_name {
         "DEPARE" => "depth_areas",
         "M_COVR" => "coverage",
@@ -263,8 +259,7 @@ fn mapped_layer_name(class_name: &str) -> Option<&'static str> {
     Some(name)
 }
 
-/// Lowercase and replace spaces with underscores. Mirrors
-/// `ToLowerCaseAndNormalize`.
+/// Lowercase and replace spaces with underscores.
 fn to_lowercase_and_normalize(value: &str) -> String {
     value
         .chars()

@@ -1,15 +1,12 @@
 //! CM93 tiling: normalized features → Mapbox Vector Tiles.
 //!
-//! Rust port of the C++ tiling stage (`binning.cpp`, `quantization.cpp`,
-//! `tile_index.cpp`, `geometry_encoder.cpp`, `tile_layer_builder.cpp`, and the
-//! per-tile assembly in `tiler.cpp`). Given a set of [`cm93_normalize::
-//! NormalizedFeature`]s it bins them to tiles across a zoom range, quantizes
-//! and encodes geometry into MVT command streams, groups features into layers,
-//! and produces protobuf [`Tile`](vector_tile::Tile) messages.
+//! The tiling stage. Given a set of [`cm93_normalize::NormalizedFeature`]s it bins them
+//! to tiles across a zoom range, quantizes and encodes geometry into MVT command
+//! streams, groups features into layers, and produces protobuf
+//! [`Tile`](vector_tile::Tile) messages.
 //!
 //! The MVT protobuf schema is hand-written prost (see [`vector_tile`]) matching
-//! `proto/vector_tile.proto`, so encoded tiles are byte-comparable with the C++
-//! output.
+//! `proto/vector_tile.proto`.
 
 pub mod bin;
 pub mod chart;

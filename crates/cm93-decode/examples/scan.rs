@@ -1,6 +1,5 @@
-//! Decoder smoke/parity scanner: walk a directory of CM93 cells, report how
-//! many load completely, truncate, or fail. Compare the loaded/failed counts
-//! against the C++ `cm93-tiler inspect --format json` over the same path.
+//! Decoder smoke test: walk a directory of CM93 cells, report how many load completely,
+//! truncate, or fail.
 //!
 //!   cargo run -p cm93-decode --example scan -- <dir>
 

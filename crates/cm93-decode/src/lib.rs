@@ -1,10 +1,8 @@
 //! CM93 v2 cell decoder.
 //!
-//! This crate is the Rust port of the C++ `cm93` decoder
-//! (`src/cm93/decode.cpp`, `cell.cpp`, `dictionary.cpp`). It takes a raw CM93
-//! cell file plus a [`Dictionary`] and produces a decoded [`Cell`] of features
-//! and geometry records. It owns no tiling, normalization, or I/O policy beyond
-//! reading the cell file itself.
+//! This crate takes a raw CM93 cell file plus a [`Dictionary`] and produces a decoded
+//! [`Cell`] of features and geometry records. It owns no tiling, normalization, or I/O
+//! policy beyond reading the cell file itself.
 //!
 //! The three pieces:
 //! * [`xor`] — the per-byte de-obfuscation table.

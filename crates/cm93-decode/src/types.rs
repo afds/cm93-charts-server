@@ -1,9 +1,7 @@
 //! Decoded CM93 cell data structures.
 //!
-//! Port of `include/cm93/cell.h`. Field names and the header layout mirror the
-//! C++ exactly so the porting map in the design doc stays valid. The `m_NN`
-//! fields are named after their byte offset in the CM93 header, matching the
-//! C++ and OpenCPN convention for fields whose meaning is unknown.
+//! The `m_NN` fields are named after their byte offset in the CM93 header, matching the
+//! OpenCPN convention for fields whose meaning is unknown.
 
 /// A 2D vector-record point in raw cell coordinates (0..=65535 on each axis).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -20,8 +18,8 @@ pub struct Point3D {
     pub z: u16,
 }
 
-/// CM93 cell header. Mirrors `cm93::Header`; the `usn_*` counts drive how many
-/// records of each kind follow the header.
+/// CM93 cell header. The `usn_*` counts drive how many records of each kind follow the
+/// header.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Header {
     pub lon_min: f64,

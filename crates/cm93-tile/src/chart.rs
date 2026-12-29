@@ -1,9 +1,9 @@
 //! Chart tiles for the server: clipped geometry, quilted across scale bands.
 //!
-//! The batch path ([`crate::encode_tile`]) is byte-matched to the C++ tiler,
-//! which moves vertices outside a tile onto its edge. That bends lines crossing
-//! the edge and draws false ones along it. Here geometry is cut at the tile
-//! edge instead (with a small margin, so clients never draw the cut itself).
+//! The batch path ([`crate::encode_tile`]) moves vertices outside a tile onto its edge.
+//! That bends lines crossing the edge and draws false ones along it. Here geometry is
+//! cut at the tile edge instead (with a small margin, so clients never draw the cut
+//! itself).
 //!
 //! Quilting: a tile is filled from the finest scale band first. Coarser bands
 //! only add what lies in the area no finer band covers. A band covers the area

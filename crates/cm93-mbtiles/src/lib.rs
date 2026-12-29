@@ -1,10 +1,8 @@
 //! MBTiles 1.3 writer for CM93 vector tiles.
 //!
-//! Rust port of `src/cm93/mbtiles_sink.cpp`. Writes rendered tiles to a SQLite
-//! `.mbtiles` bundle: the same schema and PRAGMAs as the C++, the same
-//! XYZ→TMS y-flip on insert, gzip-compressed PBF payloads, batched
-//! transactions, and the same metadata rows (including the `json`
-//! `vector_layers` entry both Signal K plugins parse).
+//! Writes rendered tiles to a SQLite `.mbtiles` bundle: XYZ→TMS y-flip on insert,
+//! gzip-compressed PBF payloads, batched transactions, and metadata rows (including the
+//! `json` `vector_layers` entry both Signal K plugins parse).
 //!
 //! Tiles are fed in as already-encoded protobuf bytes (from
 //! [`cm93_tile::Tile::encode_to_vec`]); this crate owns gzip + persistence.
@@ -31,7 +29,7 @@ pub enum MbtilesError {
 
 type Result<T> = std::result::Result<T, MbtilesError>;
 
-/// Options for an [`MbtilesWriter`], mirroring `MbtilesTileSinkOptions`.
+/// Options for an [`MbtilesWriter`].
 #[derive(Debug, Clone)]
 pub struct MbtilesOptions {
     pub output_path: PathBuf,
@@ -100,7 +98,7 @@ impl MbtilesWriter {
         }
 
         let conn = Connection::open(&options.output_path)?;
-        // Match the C++ PRAGMAs for predictable bulk-write behavior.
+        // PRAGMAs for predictable bulk-write behavior.
         conn.execute_batch(
             "PRAGMA journal_mode=WAL;\
              PRAGMA synchronous=NORMAL;\
@@ -148,8 +146,7 @@ impl MbtilesWriter {
         ((1i64) << coordinate.z) - 1 - coordinate.y as i64
     }
 
-    /// Gzip-compress a payload with a gzip envelope, matching the C++
-    /// `deflateInit2(... 15+16 ...)` default-compression call.
+    /// Gzip-compress a payload with a gzip envelope at the default compression level.
     fn gzip(payload: &[u8]) -> Result<Vec<u8>> {
         let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
         encoder.write_all(payload)?;
@@ -259,7 +256,7 @@ impl MbtilesWriter {
             rows.insert("center".into(), format!("{lon:.6},{lat:.6},{zoom}"));
         }
         if !self.layer_names.is_empty() {
-            // BTreeSet iteration is sorted, matching the C++ std::set order.
+            // BTreeSet iteration is sorted, so the output is deterministic.
             let layers: Vec<String> = self
                 .layer_names
                 .iter()
@@ -302,7 +299,7 @@ impl MbtilesWriter {
 
 impl Drop for MbtilesWriter {
     fn drop(&mut self) {
-        // Mirror the C++ destructor: best-effort flush + metadata on drop.
+        // Best-effort flush + metadata on drop.
         let _ = self.finish();
     }
 }

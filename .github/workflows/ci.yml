@@ -20,7 +20,7 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-      # Real-chart parity tests skip here: CM93 data is proprietary and cannot
+      # Real-chart tests skip here: CM93 data is proprietary and cannot
       # live in the repo. Run them locally with `make test` (uses ./charts).
       - name: Test
         run: cargo test --workspace

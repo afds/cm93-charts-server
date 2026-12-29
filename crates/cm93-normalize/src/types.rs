@@ -1,8 +1,7 @@
 //! Normalized feature data structures.
 //!
-//! Port of `include/cm93/normalized_feature.h`. These are the geographic,
-//! dictionary-resolved features the tiler consumes — distinct from the raw
-//! decoded [`cm93_decode::Feature`] records.
+//! These are the geographic, dictionary-resolved features the tiler consumes — distinct
+//! from the raw decoded [`cm93_decode::Feature`] records.
 
 /// Geographic coordinate in degrees.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -53,8 +52,7 @@ pub enum Geometry {
     Point3D(Position3D),
 }
 
-/// A typed attribute value. Mirrors the C++ `AttributeValue` variant plus its
-/// `AttributeKind` tag (the kind is implied by the Rust enum variant).
+/// A typed attribute value.
 #[derive(Debug, Clone, PartialEq)]
 pub enum AttributeValue {
     Integer(i64),

@@ -1,9 +1,8 @@
 //! Per-tile assembly: normalized features → encoded MVT `Tile`.
 //!
-//! Port of the per-tile encode/group/emit loop in `TilerOrchestrator`
-//! (`src/cm93/tiler.cpp:~470-562`) plus the batch driver. For a tile and the
-//! features binned to it, each feature's geometry is encoded, grouped by layer
-//! name (sorted), and assembled into vector-tile layers.
+//! Per-tile encoding plus the batch driver. For a tile and the features binned to it,
+//! each feature's geometry is encoded, grouped by layer name (sorted), and assembled
+//! into vector-tile layers.
 
 use std::collections::BTreeMap;
 
@@ -62,8 +61,8 @@ pub fn encode_tile<'a>(
     options: &TileOptions,
     mut warn: impl FnMut(&str),
 ) -> Option<RenderedTile> {
-    // Group encoded features by layer name; BTreeMap gives sorted, deterministic
-    // layer order matching the C++ std::map.
+    // Group encoded features by layer name; BTreeMap gives a sorted, deterministic
+    // layer order.
     let mut layers: BTreeMap<String, Vec<TileLayerFeature>> = BTreeMap::new();
 
     for (feature_index, feature) in features {
@@ -141,9 +140,8 @@ pub fn encode_tile<'a>(
     Some(RenderedTile { coordinate, tile })
 }
 
-/// Bin and render an entire set of normalized features into tiles across the
-/// configured zoom range. This is the batch path, byte-matched to the C++; the
-/// server uses [`crate::encode_chart_tile`].
+/// Bin and render an entire set of normalized features into tiles across the configured
+/// zoom range. This is the batch path; the server uses [`crate::encode_chart_tile`].
 pub fn tile_features(
     features: &[NormalizedFeature],
     options: &TileOptions,

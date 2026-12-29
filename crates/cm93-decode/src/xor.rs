@@ -1,15 +1,14 @@
 //! CM93 byte de-obfuscation.
 //!
-//! Direct port of the C++ `Decoder` (`src/cm93/decode.cpp`). CM93 cells are
-//! stored with every byte run through a fixed 256-entry substitution. The base
-//! permutation `TABLE0` is copied verbatim from `decode.cpp:10-34`; the *encode*
-//! table is `TABLE0[i] ^ 0x08` and the *decode* table is its inverse. Decoding a
-//! cell is a single table lookup per byte.
+//! CM93 cells are stored with every byte run through a fixed 256-entry substitution.
+//! The base permutation `TABLE0` is the one in OpenCPN's `cm93.cpp`; the *encode* table
+//! is `TABLE0[i] ^ 0x08` and the *decode* table is its inverse. Decoding a cell is a
+//! single table lookup per byte.
 
 use std::sync::LazyLock;
 
-/// The 256-byte CM93 base permutation, copied verbatim from `decode.cpp`.
-/// This is straight data — do not "clean it up".
+/// The 256-byte CM93 base permutation (`Table_0` in OpenCPN's `cm93.cpp`). This is
+/// straight data — do not "clean it up".
 #[rustfmt::skip]
 const TABLE0: [u8; 256] = [
     0xCD, 0xEA, 0xDC, 0x48, 0x3E, 0x6D, 0xCA, 0x7B, 0x52, 0xE1, 0xA4,
@@ -38,7 +37,7 @@ const TABLE0: [u8; 256] = [
     0x42, 0xBE, 0xE6,
 ];
 
-/// `encode[i] = TABLE0[i] ^ 0x08`. Mirrors `Decoder::ensure_initialized`.
+/// `encode[i] = TABLE0[i] ^ 0x08`.
 static ENCODE_TABLE: LazyLock<[u8; 256]> = LazyLock::new(|| {
     let mut table = [0u8; 256];
     for (i, &v) in TABLE0.iter().enumerate() {

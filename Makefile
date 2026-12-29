@@ -19,7 +19,7 @@ CELLCACHE ?= 256
 # Finer (up to 5) or coarser (down to -5) charts at each zoom.
 DETAIL    ?= 0
 
-# Real-chart parity/integration tests read this; export so `make test` picks it up.
+# Real-chart tests read this; export so `make test` picks it up.
 # Absolute: cargo runs each test from its crate dir, where ./charts does not exist.
 export CM93_REAL_CHART_DIR ?= $(abspath $(CHARTS))
 

@@ -1,10 +1,8 @@
 //! Vector-tile layer assembly.
 //!
-//! Port of `src/cm93/tile_layer_builder.cpp`. Builds one `vector_tile` layer
-//! from a set of encoded features, deduplicating attribute keys and values into
-//! the layer's pools (so repeated attributes share a tag index) exactly as the
-//! C++ does. Feature insertion order, key/value pool order, and tag indices all
-//! match the C++ for byte-level parity.
+//! Builds one `vector_tile` layer from a set of encoded features, deduplicating
+//! attribute keys and values into the layer's pools (so repeated attributes share a tag
+//! index). Features, keys and values keep insertion order, so output is deterministic.
 
 use std::collections::HashMap;
 
@@ -33,9 +31,9 @@ pub(crate) fn to_tile_geometry_type(geometry: &Geometry) -> tile::GeomType {
     }
 }
 
-/// A hashable key identifying a distinct attribute value, mirroring the C++
-/// `ValueKey` (a discriminator plus a numeric or text payload). Floats are
-/// keyed by their bit pattern so `NaN`/`-0.0` dedup the same way memcpy does.
+/// A hashable key identifying a distinct attribute value (a discriminator plus a
+/// numeric or text payload). Floats are keyed by their bit pattern so `NaN`/`-0.0`
+/// dedup the same way memcpy does.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 enum ValueKey {
     Int(i64),

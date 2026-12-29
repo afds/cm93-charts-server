@@ -61,4 +61,10 @@ ticked under **Settings → Map → Vector Charts → Layers**.
 - [Other uses](docs/other-uses.md): QGIS, MapLibre and MBTiles files
 - [Development](docs/development.md): code layout, tests and known problems
 
+## Credits
+
+CM93 support builds on [OpenCPN](https://github.com/OpenCPN/OpenCPN). The table that
+decodes CM93 files comes from its `cm93.cpp`, and the choice of chart scales and the
+translation to S-57 follow it.
+
 Licensed under [Apache-2.0](LICENSE).
