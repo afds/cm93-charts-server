@@ -26,7 +26,7 @@ CLASSES = {
     "PYLONS": 112, "RDOSTA": 120, "RECTRC": 125, "RESARE": 128, "RIVERS": 129,
     "SEAARE": 136, "SBDARE": 138, "SLCONS": 139, "SLOTOP": 144, "SOUNDG": 147,
     "TOPMAR": 157, "TOWERS": 158, "TSSBND": 160, "TSSLPT": 162, "UWTROC": 168,
-    "WATTUR": 171, "WEDKLP": 172, "WRECKS": 176, "_texto": 198,
+    "WATTUR": 171, "WEDKLP": 172, "WRECKS": 176, "_texto": 198, "_m_sor": 217,
 }  # fmt: skip
 
 # CM93's number and type for each attribute.
@@ -179,6 +179,9 @@ def convert(path):
                 # CM93 has a class for each kind of landmark; keep two of them.
                 kind = codes(values.get("CATLMK", "0"))[0]
                 name = {3: "CHIMNY", 17: "TOWERS"}.get(kind)
+            if name == "M_COVR" and codes(values["CATCOV"]) == [1]:
+                # Where the chart has data, which the conversion to S-101 needs.
+                name, values = "_m_sor", {}
             if name not in CLASSES or shape is None:
                 continue
             if name == "SOUNDG":
