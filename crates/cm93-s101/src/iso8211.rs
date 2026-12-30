@@ -6,6 +6,10 @@ const FIELD: u8 = 0x1e;
 /// The most bytes a record can have: its length is written in five digits.
 pub const MAX_RECORD: usize = 99_999;
 
+/// A record with more in it than its length can tell.
+#[derive(Debug, PartialEq, Eq)]
+pub struct RecordTooLong;
+
 /// One field of a record: its tag and its subfields, already encoded.
 pub struct Field {
     tag: &'static str,
@@ -77,7 +81,11 @@ pub struct Definition {
 
 /// The data descriptive record: the definitions of every field in the file.
 /// `parents` lists which field each one belongs to, as pairs of tags.
-pub fn write_descriptive_record(out: &mut Vec<u8>, parents: &str, definitions: &[Definition]) {
+pub fn write_descriptive_record(
+    out: &mut Vec<u8>,
+    parents: &str,
+    definitions: &[Definition],
+) -> Result<(), RecordTooLong> {
     let mut fields = vec![("0000", {
         let mut data = Vec::from(format!("0000;&   \u{1f}{parents}"));
         data.push(FIELD);
@@ -95,11 +103,11 @@ pub fn write_descriptive_record(out: &mut Vec<u8>, parents: &str, definitions: &
         data.push(FIELD);
         fields.push((d.tag, data));
     }
-    write(out, "3LE1 09", " ! ", &fields);
+    write(out, "3LE1 09", " ! ", &fields)
 }
 
 /// A data record.
-pub fn write_record(out: &mut Vec<u8>, fields: Vec<Field>) {
+pub fn write_record(out: &mut Vec<u8>, fields: Vec<Field>) -> Result<(), RecordTooLong> {
     let fields: Vec<_> = fields
         .into_iter()
         .map(|f| {
@@ -108,10 +116,15 @@ pub fn write_record(out: &mut Vec<u8>, fields: Vec<Field>) {
             (f.tag, data)
         })
         .collect();
-    write(out, " D     ", "   ", &fields);
+    write(out, " D     ", "   ", &fields)
 }
 
-fn write(out: &mut Vec<u8>, leader: &str, extension: &str, fields: &[(&str, Vec<u8>)]) {
+fn write(
+    out: &mut Vec<u8>,
+    leader: &str,
+    extension: &str,
+    fields: &[(&str, Vec<u8>)],
+) -> Result<(), RecordTooLong> {
     let digits = |n: usize| n.to_string().len();
     let length_digits = digits(fields.iter().map(|f| f.1.len()).max().unwrap_or(0));
     let area: usize = fields.iter().map(|f| f.1.len()).sum();
@@ -119,7 +132,9 @@ fn write(out: &mut Vec<u8>, leader: &str, extension: &str, fields: &[(&str, Vec<
     let position_digits = digits(last);
     let base = 24 + fields.len() * (4 + length_digits + position_digits) + 1;
     let total = base + area;
-    assert!(total <= MAX_RECORD, "record of {total} bytes");
+    if total > MAX_RECORD {
+        return Err(RecordTooLong);
+    }
 
     out.extend(
         format!("{total:05}{leader}{base:05}{extension}{length_digits}{position_digits}04").bytes(),
@@ -139,6 +154,7 @@ fn write(out: &mut Vec<u8>, leader: &str, extension: &str, fields: &[(&str, Vec<
     for (_, data) in fields {
         out.extend(data);
     }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -154,7 +170,8 @@ mod tests {
                 Field::new("PRID").u8(110).u32(1).u16(1).u8(1),
                 Field::new("C2IT").i32(-1).i32(2),
             ],
-        );
+        )
+        .unwrap();
         // As in the IHO's S-164 test datasets.
         assert_eq!(
             &out[..38],
@@ -162,6 +179,14 @@ mod tests {
         );
         assert_eq!(out.len(), 55);
         assert_eq!(out[54], FIELD);
+    }
+
+    #[test]
+    fn record_too_long_is_not_written() {
+        let mut out = Vec::new();
+        let field = Field::new("ATTR").text(&"a".repeat(MAX_RECORD));
+        assert_eq!(write_record(&mut out, vec![field]), Err(RecordTooLong));
+        assert!(out.is_empty());
     }
 
     #[test]

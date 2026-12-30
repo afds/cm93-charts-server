@@ -219,6 +219,7 @@ fn run_s101(dictionary: &Option<PathBuf>, args: &S101Args) -> Result<()> {
     for (count, what) in [
         (report.unreadable, "cells could not be read"),
         (report.empty, "cells chart nothing"),
+        (report.too_large, "cells hold an object too large for S-101"),
         (
             report.summary.open_rings,
             "areas had an outline that does not close",

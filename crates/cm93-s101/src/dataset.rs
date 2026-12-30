@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::iso8211::{Definition, Field, write_descriptive_record, write_record};
+use crate::iso8211::{Definition, Field, RecordTooLong, write_descriptive_record, write_record};
 
 /// Degrees to the integers coordinates are stored as.
 pub const COORDINATE_FACTOR: f64 = 1e7;
@@ -150,7 +150,7 @@ const INSERT: u8 = 1;
 
 impl Dataset {
     /// The dataset as a file.
-    pub fn encode(&self) -> Vec<u8> {
+    pub fn encode(&self) -> Result<Vec<u8>, RecordTooLong> {
         let mut features = Codes::default();
         let mut attributes = Codes::default();
         let mut associations = Codes::default();
@@ -160,7 +160,7 @@ impl Dataset {
 
         // The records after the first; that one lists the codes they use.
         let mut body = Vec::new();
-        self.write_reference_system(&mut body);
+        self.write_reference_system(&mut body)?;
         if approximate {
             let quality = Attribute::simple("qualityOfHorizontalMeasurement", 4);
             write_record(
@@ -174,10 +174,10 @@ impl Dataset {
                         .u8(INSERT),
                     attribute_field(&[quality], &mut attributes),
                 ],
-            );
+            )?;
             roles.number("theQualityInformation");
         }
-        self.write_geometry(&mut body);
+        self.write_geometry(&mut body)?;
         for (i, feature) in self.features.iter().enumerate() {
             let id = i as u32 + 1;
             let mut fields = vec![
@@ -233,11 +233,11 @@ impl Dataset {
                 }
                 fields.push(field);
             }
-            write_record(&mut body, fields);
+            write_record(&mut body, fields)?;
         }
 
         let mut out = Vec::with_capacity(body.len() + 8192);
-        write_descriptive_record(&mut out, PARENTS, DEFINITIONS);
+        write_descriptive_record(&mut out, PARENTS, DEFINITIONS)?;
         let mut general = vec![
             Field::new("DSID")
                 .u8(10)
@@ -280,12 +280,12 @@ impl Dataset {
         }
         general.extend(associations.field("FACS"));
         general.extend(roles.field("ARCS"));
-        write_record(&mut out, general);
+        write_record(&mut out, general)?;
         out.extend(body);
-        out
+        Ok(out)
     }
 
-    fn write_reference_system(&self, out: &mut Vec<u8>) {
+    fn write_reference_system(&self, out: &mut Vec<u8>) -> Result<(), RecordTooLong> {
         let (name, code) = self.datum;
         write_record(
             out,
@@ -314,10 +314,11 @@ impl Dataset {
                     .u8(2)
                     .text(""),
             ],
-        );
+        )?;
+        Ok(())
     }
 
-    fn write_geometry(&self, out: &mut Vec<u8>) {
+    fn write_geometry(&self, out: &mut Vec<u8>) -> Result<(), RecordTooLong> {
         let identifier = |tag, record: RecordType, index: usize| {
             Field::new(tag)
                 .u8(record as u8)
@@ -345,7 +346,7 @@ impl Dataset {
                     .i32(point.position.lat)
                     .i32(point.position.lon),
             );
-            write_record(out, fields);
+            write_record(out, fields)?;
         }
         for (i, soundings) in self.multipoints.iter().enumerate() {
             let mut list = Field::new("C3IL").u8(2);
@@ -355,7 +356,7 @@ impl Dataset {
             write_record(
                 out,
                 vec![identifier("MRID", RecordType::MultiPoint, i), list],
-            );
+            )?;
         }
         for (i, curve) in self.curves.iter().enumerate() {
             let mut fields = vec![identifier("CRID", RecordType::Curve, i)];
@@ -382,7 +383,7 @@ impl Dataset {
                 list = list.i32(p.lat).i32(p.lon);
             }
             fields.push(list);
-            write_record(out, fields);
+            write_record(out, fields)?;
         }
         for (i, curves) in self.composites.iter().enumerate() {
             let mut list = Field::new("CUCO");
@@ -395,7 +396,7 @@ impl Dataset {
             write_record(
                 out,
                 vec![identifier("CCID", RecordType::CompositeCurve, i), list],
-            );
+            )?;
         }
         for (i, rings) in self.surfaces.iter().enumerate() {
             let mut list = Field::new("RIAS");
@@ -407,8 +408,9 @@ impl Dataset {
                     .u8(if j == 0 { 1 } else { 2 })
                     .u8(INSERT);
             }
-            write_record(out, vec![identifier("SRID", RecordType::Surface, i), list]);
+            write_record(out, vec![identifier("SRID", RecordType::Surface, i), list])?;
         }
+        Ok(())
     }
 }
 

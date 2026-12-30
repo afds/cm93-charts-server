@@ -219,6 +219,7 @@ mod tests {
             feature("NMDATE", "20140602"),
             feature("RECDAT", "20141006"),
             feature("RECDAT", "2015"),
+            feature("RECDAT", "unknown!"),
             feature("OBJNAM", "99999999"),
         ];
         assert_eq!(edition_date(&cell), Some("20141006"));

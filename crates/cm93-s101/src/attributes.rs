@@ -293,7 +293,10 @@ pub fn name(value: &str, language: &str, usage: u8) -> Attribute {
         "featureName",
         vec![
             Attribute::simple("language", language),
-            Attribute::simple("name", lines(value, ", ")),
+            Attribute::simple(
+                "name",
+                lines(value, ", ").chars().take(1_000).collect::<String>(),
+            ),
             Attribute::simple("nameUsage", usage),
         ],
     )

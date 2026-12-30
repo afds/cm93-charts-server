@@ -1,7 +1,7 @@
 //! A CM93 directory as an S-100 exchange set: a folder of datasets with a catalogue.
 
 use std::collections::BTreeMap;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -43,6 +43,8 @@ pub struct Report {
     pub unreadable: usize,
     /// Cells without any coverage, which are left out.
     pub empty: usize,
+    /// Cells left out because an object has more to it than S-101 can hold.
+    pub too_large: usize,
     /// Size of the datasets.
     pub bytes: u64,
     /// The largest dataset.
@@ -102,13 +104,14 @@ pub fn convert_dataset(
                         }
                         Ok(Outcome::Unreadable) => report.unreadable += 1,
                         Ok(Outcome::Empty) => report.empty += 1,
+                        Ok(Outcome::TooLarge) => report.too_large += 1,
                         Err(e) => {
                             *error = Some(e);
                             next.store(cells.len(), Ordering::Relaxed);
                         }
                     }
                     progress(
-                        report.datasets + report.unreadable + report.empty,
+                        report.datasets + report.unreadable + report.empty + report.too_large,
                         cells.len(),
                     );
                 }
@@ -162,6 +165,7 @@ enum Outcome {
     Written(Entry, u64, Summary),
     Unreadable,
     Empty,
+    TooLarge,
 }
 
 /// Convert the most recent edition of a cell.
@@ -188,8 +192,7 @@ fn convert_editions(
     };
 
     let path = &editions[0];
-    let text =
-        |part: Option<&std::ffi::OsStr>| part.unwrap_or_default().to_string_lossy().to_uppercase();
+    let text = |part: Option<&OsStr>| dataset_name(part.unwrap_or_default());
     let letter = text(path.extension());
     let file_name = format!("101{PRODUCER}{}{letter}.000", text(path.file_stem()));
     let band = Band::new(letter.chars().next().unwrap_or('?'));
@@ -202,7 +205,9 @@ fn convert_editions(
         optimum_scale,
         summary,
     } = converted;
-    let bytes = dataset.encode();
+    let Ok(bytes) = dataset.encode() else {
+        return Ok(Outcome::TooLarge);
+    };
     let target = folder.join(&file_name);
     fs::write(&target, &bytes).map_err(|e| Error::Write(target, e))?;
     let entry = Entry {
@@ -213,6 +218,16 @@ fn convert_editions(
         optimum_scale,
     };
     Ok(Outcome::Written(entry, bytes.len() as u64, summary))
+}
+
+/// `name` in the characters S-101 file names can have.
+fn dataset_name(name: &OsStr) -> String {
+    let allowed = |c: char| if c.is_ascii_alphanumeric() { c } else { '_' };
+    name.to_string_lossy()
+        .chars()
+        .map(allowed)
+        .collect::<String>()
+        .to_ascii_uppercase()
 }
 
 fn date_of(cell: &Cell, dictionary: &Dictionary) -> Option<String> {
@@ -256,8 +271,8 @@ fn coverage_bounds(dataset: &Dataset) -> [f64; 4] {
     bounds
 }
 
-/// The exchange catalogue (S-100 Part 17). Everything in it is made here, so
-/// nothing needs escaping.
+/// The exchange catalogue (S-100 Part 17). Nothing in it needs
+/// escaping: dates are digits and file names come from [`dataset_name`].
 fn catalogue_xml(entries: &[Entry]) -> String {
     let newest = entries.iter().map(|e| e.date.as_str()).max().unwrap_or("");
     let day = |date: &str| match date.len() {
@@ -323,6 +338,11 @@ fn catalogue_xml(entries: &[Entry]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn file_names_hold_nothing_special() {
+        assert_eq!(dataset_name(OsStr::new("a&<\u{e9}b1")), "A___B1");
+    }
 
     #[test]
     fn areas_meet_across_the_antimeridian() {

@@ -60,7 +60,11 @@ pub fn edition_date<'a>(attributes: impl IntoIterator<Item = &'a Attribute>) -> 
         .into_iter()
         .filter(|a| matches!(a.key.as_str(), "NMDATE" | "CPDATE" | "RECDAT"))
         .filter_map(|a| match &a.value {
-            AttributeValue::String(date) if date.len() == 8 => Some(date.as_str()),
+            AttributeValue::String(date)
+                if date.len() == 8 && date.bytes().all(|b| b.is_ascii_digit()) =>
+            {
+                Some(date.as_str())
+            }
             _ => None,
         })
         .max()
