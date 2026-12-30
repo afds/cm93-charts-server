@@ -69,16 +69,20 @@ pub(crate) fn transform_point3d(cell: &Cell, point: Point3D) -> Position3D {
             y: point.y,
         },
     );
-    let mut height_m = point.z as f64;
-    if height_m >= HEIGHT_SPECIAL_OFFSET {
-        height_m -= HEIGHT_SPECIAL_OFFSET;
-    } else {
-        height_m /= HEIGHT_DIVISOR;
-    }
     Position3D {
         lon: surface.lon,
         lat: surface.lat,
-        height_m,
+        height_m: sounding_depth(point.z),
+    }
+}
+
+/// Raw soundings are decimetres; from 12000 on, whole metres above that offset.
+pub(crate) fn sounding_depth(z: u16) -> f64 {
+    let z = f64::from(z);
+    if z >= HEIGHT_SPECIAL_OFFSET {
+        z - HEIGHT_SPECIAL_OFFSET
+    } else {
+        z / HEIGHT_DIVISOR
     }
 }
 

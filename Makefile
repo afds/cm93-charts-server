@@ -83,6 +83,11 @@ tile: $(CLI_BIN) ## Batch-render $(CHARTS) to an MBTiles file (OUT=, ZOOM=)
 		--mbtiles $(OUT) \
 		--zoom $(ZOOM)
 
+.PHONY: s101
+s101: OUT = /tmp/cm93-s101
+s101: $(CLI_BIN) ## Convert $(CHARTS) to S-101 (OUT=)
+	$(CLI_BIN) s101 "$(CHARTS)" --out "$(OUT)"
+
 .PHONY: inspect
 inspect: $(CLI_BIN) ## Summarize $(CHARTS) feature classes (FORMAT=text|json)
 	$(CLI_BIN) inspect "$(CHARTS)" --format $(FORMAT)

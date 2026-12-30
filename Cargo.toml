@@ -5,6 +5,7 @@ members = [
     "crates/cm93-normalize",
     "crates/cm93-tile",
     "crates/cm93-mbtiles",
+    "crates/cm93-s101",
     "crates/cm93-cli",
     "crates/cm93-charts-server",
 ]

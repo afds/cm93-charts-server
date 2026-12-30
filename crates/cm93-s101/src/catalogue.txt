@@ -1,0 +1,476 @@
+# S-101 Feature Catalogue 2.1.0, reduced to what the converter checks: codes only.
+# S <simple attribute> <type> [allowed values]
+# C <complex attribute> <sub-attributes>
+# F <feature> <primitives> <attributes>
+# Primitives: p point, m point set, c curve, s surface, n none. After an attribute: ! mandatory,
+# * repeatable, =1.2.3 the only values allowed here.
+S basedOnFixedMarks b
+S beaconShape e 1.2.3.4.5.6.7
+S bridgeConstruction e 1.2.3.4.5
+S bridgeFunction e 1.2.3.4
+S buildingShape e 5.6.7.8.9
+S buoyShape e 1.2.3.4.5.6.7.8
+S buriedDepth r
+S callSign t
+S categoryOfAirportAirfield e 1.2.3.4.5.6.8.9
+S categoryOfAnchorage e 1.2.3.5.6.7.10.14.15
+S categoryOfBuiltUpArea e 1.2.3.4.5.6
+S categoryOfCable e 1.3.6.9.10
+S categoryOfCanal e 1.2.3
+S categoryOfCardinalMark e 1.2.3.4
+S categoryOfCargo e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15
+S categoryOfCheckpoint e 1
+S categoryOfCoastline e 1.2.6.7.8.10
+S categoryOfConveyor e 1.2.3.4
+S categoryOfCrane e 2.3.4.5.6
+S categoryOfDam e 1.2.3
+S categoryOfDock e 1.2
+S categoryOfDolphin e 1.2.3.4
+S categoryOfDumpingGround e 2.3.4.5.6
+S categoryOfFence e 1.3.4
+S categoryOfFerry e 1.2.3.5
+S categoryOfFishingFacility e 1.2.3.4
+S categoryOfFogSignal e 1.2.3.4.5.6.7.8.9.10
+S categoryOfFortifiedStructure e 1.2.3.4.5.6.8.9
+S categoryOfGate e 2.3.4.5.6
+S categoryOfHarbourFacility e 1.3.4.5.6.7.8.9.10.11.12.13.14.15
+S categoryOfHulk e 1.2.3.4.5.6.7
+S categoryOfIce e 1.5.8
+S categoryOfInstallationBuoy e 1.2
+S categoryOfLandRegion e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21
+S categoryOfLandmark e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.20.21.22.23.24.25.26.27
+S categoryOfLateralMark e 1.2.3.4
+S categoryOfLight e 4.5.8.9.10.11.12.13.14.15.17.19.20
+S categoryOfMarineFarmCulture e 1.2.3.4.5
+S categoryOfMilitaryPracticeArea e 2.3.4.5.6
+S categoryOfMooringArea e 1.2.3
+S categoryOfNavigationLine e 1.2.3
+S categoryOfObstruction e 1.2.3.4.5.6.8.9.10.12.13.14.15.16.17.18.19.20.21.22.23.24
+S categoryOfOffshorePlatform e 1.2.3.4.5.6.7.8.9.10.11
+S categoryOfOffshoreProductionArea e 1.2.3.4.5.6
+S categoryOfOilBarrier e 1.2
+S categoryOfOpeningBridge e 3.4.5.7
+S categoryOfPile e 1.3.4.5.6.7.8
+S categoryOfPilotBoardingPlace e 1.2.3
+S categoryOfPipelinePipe e 2.3.4.5.6.7
+S categoryOfPreference e 1.2
+S categoryOfProductionArea e 1.2.3.4.5.6.7.8.9.10.11.12
+S categoryOfPylon e 1.2.3.4.5.6
+S categoryOfRadarStation e 1.2
+S categoryOfRadarTransponderBeacon e 1.2.3
+S categoryOfRadioStation e 5.10.11.14.19.20
+S categoryOfRescueStation e 1.2.4.5.6.7.8
+S categoryOfRestrictedArea e 1.4.5.6.7.8.9.10.12.14.18.19.20.22.23.24.25.27.28.29.30.31.32
+S categoryOfRoad e 1.2.3.4.5.6
+S categoryOfSchedule e 1.2.3
+S categoryOfSeaArea e 2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.28.29.30.31.32.33.34.35.36.37.38.39.40.41.42.43.44.45.46.47.48.49.50.51.52.53.54.55.56
+S categoryOfShorelineConstruction e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.20.22.23
+S categoryOfSignalStationTraffic e 1.2.3.4.5.6.7.8.9.10
+S categoryOfSignalStationWarning e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15
+S categoryOfSiloTank e 1.2.3.4
+S categoryOfSlope e 1.2.3.4.5.6.7
+S categoryOfSmallCraftFacility e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.28.30.31.32.33
+S categoryOfSpecialPurposeMark e 1.2.3.4.5.6.7.8.9.10.11.12.14.15.16.17.18.19.20.21.22.23.24.25.26.27.28.29.30.31.32.33.34.35.36.37.39.40.41.42.43.44.45.46.47.48.49.50.51.52.53.54.55.56.57.58.59.60.61.62.63
+S categoryOfStructure e 1.2.3.4.5
+S categoryOfTemporalVariation e 1.2.3.4.5.6
+S categoryOfTidalStream e 1.2.3
+S categoryOfVegetation e 3.4.5.6.11.13.14.15.16.17.18.19.20.22
+S categoryOfWaterTurbulence e 1.2.3.4.5
+S categoryOfWeedKelp e 1.2.4
+S categoryOfWreck e 1.2.3.4.5
+S categoryOfZoneOfConfidenceInData e 1.2.3.4.5.6
+S colour e 1.2.3.4.5.6.7.8.9.10.11.12.13
+S colourPattern e 1.2.3.4.5.6
+S communicationChannel t
+S condition e 1.2.3.4.5
+S contactInstructions t
+S dataAssessment e 1.2.3
+S dateDisused t
+S dateEnd t
+S dateFixed t
+S dateStart t
+S dateVariable t
+S datumSeparationValue r
+S dayOfWeek e 1.2.3.4.5.6.7
+S dayOfWeekIsRange b
+S defaultClearanceDepth r
+S depthRangeMaximumValue r
+S depthRangeMinimumValue r
+S destination t
+S distanceMarkVisible b
+S distanceUnitOfMeasurement e 1.2.3.4.5
+S drawingIndex i
+S drawingInstruction t
+S dredgedDate t
+S elevation r
+S estimatedRangeOfTransmission r
+S exhibitionConditionOfLight e 1.2.3.4
+S expositionOfSounding e 1.2.3
+S fileLocator t
+S fileReference t
+S flareBearing i
+S flareStack b
+S frequencyShoreStationReceives i
+S frequencyShoreStationTransmits i
+S fullSeafloorCoverageAchieved b
+S function e 2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.28.29.30.31.32.33.34.35.36.37.38.39.40.41.42.44.45.46.47.48
+S headline t
+S height r
+S horizontalClearanceLength r
+S horizontalClearanceValue r
+S horizontalClearanceWidth r
+S horizontalDistanceUncertainty r
+S horizontalLength r
+S horizontalWidth r
+S iMOAdopted b
+S iceFactor r
+S inDispute b
+S inTheWater b
+S interoperabilityIdentifier t
+S isMRCC b
+S jurisdiction e 1.2.3
+S language t
+S leastDepthOfDetectedFeaturesMeasured b
+S liftingCapacity r
+S lightCharacteristic e 1.2.3.4.5.6.7.8.11.12.13.14.15.16.17.18.19.25.26.27.28.29
+S lightVisibility e 1.2.3.4.5.6.7.8.9
+S lineSpacingMaximum i
+S lineSpacingMinimum i
+S linkage t
+S mMSICode t
+S magneticAnomalyValue r
+S majorLight b
+S marksNavigationalSystemOf e 1.2.9.11
+S maximumAnchorageTime i
+S maximumDisplayScale i
+S maximumPermittedDraught r
+S maximumPermittedVesselLength r
+S measuredDistance i
+S measurementDistanceMaximum i
+S measurementDistanceMinimum i
+S minimumBerthDepth r
+S minimumDisplayScale i
+S moireEffect b
+S name t
+S nameOfResource t
+S nameUsage e 1.2
+S nationality t
+S natureOfConstruction e 1.2.3.4.5.6.7.8.9.11.12
+S natureOfSurface e 1.2.3.4.5.6.7.8.9.11.14.17.18
+S natureOfSurfaceQualifyingTerms e 1.2.3.4.5.6.7.8.9.10
+S numberOfFeatures i
+S openingBridge b
+S optimumDisplayScale i
+S orientationUncertainty r
+S orientationValue r
+S pictorialRepresentation t
+S pilotMovement e 1.2.3
+S product e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25
+S qualityOfHorizontalMeasurement e 4
+S qualityOfVerticalMeasurement e 1.2.3.4.6.7.8.9.10.11
+S radarBand t
+S radarConspicuous b
+S radius r
+S referenceDirection e 5.13
+S referenceLocation t
+S referenceTide e 1.2
+S referenceTideType e 1.2.3
+S referenceYearForMagneticVariation t
+S regulationCitation t
+S reportedDate t
+S restriction e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.39.42
+S scaleMinimum i
+S scaleValueMaximum i
+S scaleValueMinimum i
+S sectorArcExtension b
+S sectorBearing r
+S sectorLineLength r
+S signalDuration r
+S signalFrequency i
+S signalGeneration e 1.2.3.4.5.6
+S signalGroup t
+S signalPeriod r
+S signalStatus e 1.2
+S significantFeaturesDetected b
+S sizeOfFeaturesDetected r
+S source t
+S speedLimit r
+S speedMaximum r
+S speedMinimum r
+S speedUnits e 2.3.4
+S stationName t
+S stationNumber t
+S status e 1.2.3.4.5.6.7.8.9.11.12.13.14.15.16.17.18.28
+S streamDepth r
+S surroundingDepth r
+S surveyAuthority t
+S surveyType e 1.2.4.5.6.7.8.9.10.11.12.13
+S sweptDate t
+S techniqueOfVerticalMeasurement e 1.2.3.4.5.8.9.10.11.12.13.15.16.17.18
+S telecommunicationIdentifier t
+S telecommunicationService e 1.2.3.4.5.6.7.8
+S text t
+S textOffsetBearing i
+S textOffsetDistance i
+S textRotation b
+S textType e 1.2
+S timeOfDayEnd t
+S timeOfDayStart t
+S timeRelativeToTide r
+S topmarkDaymarkShape e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.28.29.30.31.32.33
+S trafficFlow e 1.2.3.4
+S uncertaintyFixed r
+S uncertaintyVariableFactor r
+S underlyingLayer i
+S updateNumber i
+S updateType e 1.2.3.4
+S valueOfAnnualChangeInMagneticVariation r
+S valueOfDepthContour r
+S valueOfMagneticVariation r
+S valueOfMaximumRange r
+S valueOfNominalRange r
+S valueOfSounding r
+S verticalClearanceUnlimited b
+S verticalClearanceValue r
+S verticalDatum e 1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.28.29.30.44.50
+S verticalLength r
+S vesselClass t
+S virtualAISAidToNavigationType e 1.2.3.4.5.6.7.8.9.10.11.12
+S visitorsMooring b
+S visualProminence e 1.2.3
+S waterLevelEffect e 1.2.3.4.5.6.7
+S waterwayDistance r
+S waveLengthValue r
+C datumDifferenceInformation datumSeparationValue stationName verticalDatum!
+C directionalCharacter moireEffect orientation!
+C featureName language! name! nameUsage
+C featuresDetected leastDepthOfDetectedFeaturesMeasured significantFeaturesDetected! sizeOfFeaturesDetected
+C fixedDateRange dateEnd dateStart
+C frequencyPair frequencyShoreStationReceives frequencyShoreStationTransmits!
+C horizontalClearanceFixed horizontalClearanceValue! horizontalDistanceUncertainty
+C horizontalClearanceOpen horizontalClearanceValue! horizontalDistanceUncertainty
+C horizontalPositionUncertainty uncertaintyFixed! uncertaintyVariableFactor
+C information fileLocator fileReference headline language! text
+C lightSector colour!*=1.3.4.5.6.9.10.11 directionalCharacter lightVisibility*=1.2.3.4.5.6.8.9 sectorLimit valueOfNominalRange sectorInformation* sectorArcExtension
+C measuredDistanceValue distanceUnitOfMeasurement! referenceLocation waterwayDistance!
+C onlineResource headline linkage! nameOfResource
+C orientation orientationUncertainty orientationValue!
+C periodicDateRange dateEnd! dateStart!
+C radarWaveLength radarBand! waveLengthValue!
+C rhythmOfLight lightCharacteristic! signalGroup* signalPeriod signalSequence*
+C scheduleByDayOfWeek categoryOfSchedule timeIntervalsByDayOfWeek!*
+C sectorCharacteristics lightCharacteristic! lightSector!* signalGroup* signalPeriod signalSequence*
+C sectorInformation language text!
+C sectorLimit sectorLimitOne! sectorLimitTwo!
+C sectorLimitOne sectorBearing! sectorLineLength
+C sectorLimitTwo sectorBearing! sectorLineLength
+C shapeInformation language text!
+C signalSequence signalDuration! signalStatus!
+C spatialAccuracy fixedDateRange horizontalPositionUncertainty verticalUncertainty
+C speed speedMaximum! speedMinimum
+C surfaceCharacteristics natureOfSurface natureOfSurfaceQualifyingTerms* underlyingLayer
+C surveyDateRange dateEnd! dateStart
+C telecommunications contactInstructions telecommunicationIdentifier! telecommunicationService
+C tidalStreamPanelValues referenceTide! referenceTideType! streamDepth tidalStreamValue!*
+C tidalStreamValue orientationValue! speedMaximum! timeRelativeToTide!
+C timeIntervalsByDayOfWeek dayOfWeek* dayOfWeekIsRange timeOfDayStart* timeOfDayEnd*
+C topmark colour* colourPattern topmarkDaymarkShape! shapeInformation*
+C valueOfLocalMagneticAnomaly magneticAnomalyValue! referenceDirection
+C verticalClearanceClosed datumDifferenceInformation verticalClearanceValue! verticalUncertainty
+C verticalClearanceFixed datumDifferenceInformation verticalClearanceValue! verticalUncertainty
+C verticalClearanceOpen datumDifferenceInformation verticalClearanceUnlimited! verticalClearanceValue verticalUncertainty
+C verticalClearanceSafe datumDifferenceInformation verticalClearanceValue! verticalUncertainty
+C verticalUncertainty uncertaintyFixed! uncertaintyVariableFactor
+C vesselSpeedLimit speedLimit! speedUnits! vesselClass
+C zoneOfConfidence categoryOfZoneOfConfidenceInData! fixedDateRange horizontalPositionUncertainty verticalUncertainty
+F AdministrationArea cs inDispute jurisdiction! featureName* interoperabilityIdentifier nationality* scaleMinimum information* pictorialRepresentation
+F AirportAirfield ps categoryOfAirportAirfield* condition=1.2.3.5 featureName* interoperabilityIdentifier reportedDate status*=1.2.4.5.6.7.8.12.14 scaleMinimum information* pictorialRepresentation
+F AnchorBerth ps categoryOfAnchorage*=1.2.3.5.6.7.10.14 categoryOfCargo* featureName* fixedDateRange interoperabilityIdentifier maximumAnchorageTime periodicDateRange* radius status*=1.2.3.4.5.6.7.8.9.14 scaleMinimum information*
+F AnchorageArea ps categoryOfAnchorage* categoryOfCargo* featureName* fixedDateRange interoperabilityIdentifier maximumAnchorageTime periodicDateRange* restriction*=2.3.4.5.6.8.9.10.11.12.13.15.16.17.18.19.20.21.23.24.27.39 status*=1.2.3.5.6.7.8.9.14 vesselSpeedLimit* scaleMinimum information*
+F ArchipelagicSeaLane sn featureName* fixedDateRange interoperabilityIdentifier nationality! scaleMinimum information*
+F ArchipelagicSeaLaneArea s featureName* fixedDateRange interoperabilityIdentifier nationality scaleMinimum information*
+F ArchipelagicSeaLaneAxis c featureName* fixedDateRange interoperabilityIdentifier nationality scaleMinimum information*
+F Berth pcs categoryOfCargo* featureName!* fixedDateRange horizontalClearanceLength horizontalClearanceWidth interoperabilityIdentifier maximumPermittedDraught minimumBerthDepth periodicDateRange* qualityOfVerticalMeasurement*=1.2 status*=1.2.5.7.9.12 verticalUncertainty scaleMinimum information*
+F Bollard p condition=1.2.5 featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* reportedDate status*=1.3.4.6.7.8.12.14 scaleMinimum information* pictorialRepresentation
+F Bridge csn bridgeConstruction bridgeFunction* categoryOfOpeningBridge colour* colourPattern condition=1.2.5 featureName* fixedDateRange height interoperabilityIdentifier natureOfConstruction*=1.2.6.7.11 openingBridge radarConspicuous reportedDate status*=1.2.4.5.7.12 visualProminence scaleMinimum information* pictorialRepresentation
+F Building ps buildingShape colour* colourPattern condition=1.2.5 elevation featureName* function* height interoperabilityIdentifier natureOfConstruction*=1.2.6.7.8.12 numberOfFeatures radarConspicuous reportedDate status*=4.7.8.12.13.14 verticalLength visualProminence scaleMinimum information* pictorialRepresentation inTheWater
+F BuiltUpArea ps categoryOfBuiltUpArea condition=1.2.5 featureName* height interoperabilityIdentifier radarConspicuous reportedDate visualProminence scaleMinimum information* pictorialRepresentation inTheWater
+F CableArea s categoryOfCable*=1.10 featureName* fixedDateRange interoperabilityIdentifier restriction*=1.2.3.4.5.6.7.8.9.11.12.13.14.16.17.18.20.23.24.25.27.39 status*=1.7.13 vesselSpeedLimit* scaleMinimum information*
+F CableOverhead c categoryOfCable=1.3.10 condition=1.5 fixedDateRange iceFactor featureName* interoperabilityIdentifier numberOfFeatures radarConspicuous reportedDate status*=1.4.5.7.12.28 verticalClearanceFixed verticalClearanceSafe visualProminence scaleMinimum information*
+F CableSubmarine c buriedDepth categoryOfCable=1.6.9.10 condition=1.5 featureName* fixedDateRange interoperabilityIdentifier status*=1.4.13.18 scaleMinimum information*
+F Canal cs categoryOfCanal condition=1.2.3.5 featureName* fixedDateRange horizontalClearanceFixed horizontalWidth interoperabilityIdentifier reportedDate status*=1.3.4.5.6.8.14 scaleMinimum information*
+F CardinalBeacon p beaconShape! categoryOfCardinalMark! colour!* colourPattern condition=1.2.5 elevation featureName* fixedDateRange height interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=1.2.6.7.8 periodicDateRange* radarConspicuous reportedDate status*=1.2.4.5.7.8.12.18 topmark verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F CardinalBuoy p buoyShape! categoryOfCardinalMark! colour!* colourPattern featureName* fixedDateRange interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=6.7.8.11 periodicDateRange* radarConspicuous status*=1.2.5.7.8.18 topmark verticalLength scaleMinimum information* pictorialRepresentation
+F CargoTranshipmentArea ps featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* restriction*=2.3.4.5.6.8.9.10.11.12.13.15.16.17.18.19.20.21.22.24.27.39 status*=1.2.3.5.6.7.9 vesselSpeedLimit* scaleMinimum information*
+F Causeway cs condition=1.2.3.5 featureName* interoperabilityIdentifier natureOfConstruction*=1.2.3.4.5.6.7 reportedDate status*=1.7.8.12.14 waterLevelEffect=1.2.3.4.5.6 scaleMinimum information*
+F CautionArea ps condition=1.3.5 fixedDateRange interoperabilityIdentifier periodicDateRange* reportedDate status=5.7 scaleMinimum information* pictorialRepresentation
+F Chart1Feature pmcs drawingInstruction* featureName*
+F Checkpoint ps categoryOfCheckpoint featureName* interoperabilityIdentifier status*=1.2.5.7.9.12 scaleMinimum information*
+F CoastGuardStation ps communicationChannel* featureName* fixedDateRange interoperabilityIdentifier isMRCC periodicDateRange* status*=1.4.5.16.17 scaleMinimum information*
+F Coastline c categoryOfCoastline colour*=1.2.3.4.6.7.8.11.13 elevation featureName* interoperabilityIdentifier natureOfSurface*=1.2.3.4.5.6.7.8.9.11.14.17 radarConspicuous visualProminence information* pictorialRepresentation
+F CollisionRegulations cs featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* regulationCitation scaleMinimum information*
+F ContiguousZone cs fixedDateRange inDispute interoperabilityIdentifier nationality!* scaleMinimum information*
+F ContinentalShelfArea cs featureName* interoperabilityIdentifier nationality!* scaleMinimum information*
+F Conveyor cs categoryOfConveyor colour* colourPattern condition=1.2.5 featureName* fixedDateRange height interoperabilityIdentifier liftingCapacity numberOfFeatures product*=4.5.6.10.11.12.13.14.15.16.17.21.22.25 radarConspicuous reportedDate status*=4.12 verticalClearanceFixed verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F Crane ps categoryOfCrane colour* colourPattern condition=1.2.5 featureName* height interoperabilityIdentifier liftingCapacity orientation radarConspicuous radius status*=1.4.6.12 verticalClearanceFixed verticalLength visualProminence scaleMinimum information* pictorialRepresentation inTheWater
+F CurrentNonGravitational p featureName* fixedDateRange interoperabilityIdentifier orientationValue! periodicDateRange* speed! status=5 scaleMinimum information*
+F CustomZone s interoperabilityIdentifier nationality! scaleMinimum information*
+F Dam cs categoryOfDam colour* colourPattern condition=1.2.3.5 featureName* fixedDateRange height interoperabilityIdentifier natureOfConstruction*=1.2.3.6.7 radarConspicuous status*=1.2.6.7.8.14.28 verticalLength visualProminence waterLevelEffect=1.2.3.6 scaleMinimum information*
+F DataCoverage s drawingIndex interoperabilityIdentifier maximumDisplayScale! minimumDisplayScale! optimumDisplayScale! information*
+F Daymark p categoryOfSpecialPurposeMark*=1.2.3.4.5.6.7.8.10.11.12.14.15.16.17.18.19.20.21.22.23.24.25.26.27.28.29.30.31.32.33.34.35.36.37.39.40.41.42.43.44.45.46.47.48.49.50.51.52.53.54.55.56.57.58.60.61.62.63 colour!* colourPattern elevation featureName* fixedDateRange height interoperabilityIdentifier natureOfConstruction*=1.2.4.6.7.8.9.11 periodicDateRange* radarConspicuous status*=1.4.5.7.8.12 topmarkDaymarkShape! verticalLength shapeInformation* scaleMinimum information* pictorialRepresentation
+F DeepWaterRoute sn featureName* fixedDateRange iMOAdopted interoperabilityIdentifier scaleMinimum information*
+F DeepWaterRouteCentreline c basedOnFixedMarks! depthRangeMinimumValue featureName* fixedDateRange iMOAdopted interoperabilityIdentifier orientationValue! qualityOfVerticalMeasurement*=1.2.3.4.6.7 status*=1.3.6.9 techniqueOfVerticalMeasurement*=1.3.5.8.9.13.15.16.17.18 trafficFlow! verticalUncertainty scaleMinimum information*
+F DeepWaterRoutePart s depthRangeMinimumValue! featureName* fixedDateRange iMOAdopted interoperabilityIdentifier orientationValue! qualityOfVerticalMeasurement*=1.2.3.4.6.7 restriction*=1.2.3.4.5.6.8.9.10.11.12.13.16.17.18.19.20.21.22.23.24.25.27 status*=1.3.6.9.28 techniqueOfVerticalMeasurement*=1.3.5.8.9.13.15.16.17.18 trafficFlow! verticalUncertainty vesselSpeedLimit* scaleMinimum information*
+F DepthArea s depthRangeMinimumValue! depthRangeMaximumValue! interoperabilityIdentifier information*
+F DepthContour c interoperabilityIdentifier valueOfDepthContour! scaleMinimum information*
+F DepthDiscontinuity c interoperabilityIdentifier scaleMinimum information*
+F DepthNoBottomFound m interoperabilityIdentifier techniqueOfVerticalMeasurement*=1.2.3.5.8.9.13.15.16.17.18 scaleMinimum information*
+F DiscolouredWater ps interoperabilityIdentifier reportedDate scaleMinimum information*
+F DistanceMark p distanceMarkVisible! featureName* fixedDateRange interoperabilityIdentifier measuredDistanceValue! scaleMinimum information*
+F DockArea s categoryOfDock condition=1.2.3.5 featureName* fixedDateRange periodicDateRange* horizontalClearanceFixed horizontalClearanceLength horizontalClearanceWidth interoperabilityIdentifier maximumPermittedDraught status*=1.4.6.8.14 scaleMinimum information*
+F Dolphin ps categoryOfDolphin!* colour* colourPattern condition=1.2.5 elevation featureName* fixedDateRange height interoperabilityIdentifier natureOfConstruction*=1.2.6.7 periodicDateRange* radarConspicuous reportedDate status*=1.2.3.4.5.6.7.8.12.14.18 verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F DredgedArea s depthRangeMinimumValue! depthRangeMaximumValue dredgedDate featureName* interoperabilityIdentifier maximumPermittedDraught qualityOfVerticalMeasurement=10.11 restriction*=1.2.3.4.5.6.8.11.12.13.16.17.18.19.20.21.23.25.27.39 techniqueOfVerticalMeasurement*=1.2.3.8.9.13.15.16.17.18 verticalUncertainty vesselSpeedLimit* information*
+F DryDock s condition=1.2.3.5 depthRangeMinimumValue elevation featureName* fixedDateRange horizontalClearanceLength horizontalClearanceWidth interoperabilityIdentifier horizontalLength horizontalWidth maximumPermittedDraught qualityOfVerticalMeasurement*=2.3.4.6.7.8.9 status*=1.4.6.8.12.14 verticalUncertainty scaleMinimum information*
+F DumpingGround ps categoryOfDumpingGround* dateDisused featureName* interoperabilityIdentifier restriction*=1.2.3.4.5.6.7.8.9.10.11.12.13.17.18.19.20.21.22.23.24.25.27 status*=1.2.4.6.7 vesselSpeedLimit* scaleMinimum information*
+F Dyke cs condition=1.2.3.5 featureName* fixedDateRange height interoperabilityIdentifier natureOfConstruction*=1.2.3.4.5.6.7 radarConspicuous reportedDate verticalLength visualProminence scaleMinimum information*
+F EmergencyWreckMarkingBuoy p buoyShape!=1.2.3.4.5.6 colour!* colourPattern featureName* fixedDateRange interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=6.7.8.11 radarConspicuous topmark verticalLength scaleMinimum information* pictorialRepresentation
+F ExclusiveEconomicZone cs inDispute interoperabilityIdentifier nationality!* scaleMinimum information*
+F Fairway s depthRangeMinimumValue featureName* fixedDateRange interoperabilityIdentifier maximumPermittedDraught orientationValue qualityOfVerticalMeasurement*=1.2.6 restriction*=1.2.3.4.5.6.8.9.10.11.12.13.15.16.17.18.19.20.21.22.23.24.25.27.39 status*=1.3.6.7.9.28 trafficFlow verticalUncertainty vesselSpeedLimit* scaleMinimum information*
+F FairwaySystem sn featureName* fixedDateRange interoperabilityIdentifier maximumPermittedDraught periodicDateRange* scaleMinimum information*
+F FenceWall c categoryOfFence colour* colourPattern condition=1.2.5 elevation featureName* height interoperabilityIdentifier natureOfConstruction*=1.2.3.6.7.11 radarConspicuous reportedDate status*=1.7.12.13 verticalLength visualProminence scaleMinimum information*
+F FerryRoute cs categoryOfFerry!* featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* status*=1.2.4.5.6.7.8.9.14 scaleMinimum information*
+F FisheryZone s featureName* interoperabilityIdentifier nationality! status*=1.5.6.7 scaleMinimum information*
+F FishingFacility pcs categoryOfFishingFacility condition=1.2.5 featureName* interoperabilityIdentifier periodicDateRange* reportedDate status*=1.4.5.6.7.8.12.18.28 verticalLength scaleMinimum information*
+F FishingGround s featureName* interoperabilityIdentifier periodicDateRange* restriction*=1.2.4.5.6.8.9.10.11.12.15.16.17.18.19.20.21.22.23.24.25.26.27.39 status*=1.5.6.7.8.14.16.17.28 vesselSpeedLimit* scaleMinimum information*
+F FloatingDock cs colour* colourPattern condition=1.2.5 depthRangeMinimumValue featureName* fixedDateRange horizontalClearanceLength horizontalClearanceWidth horizontalLength horizontalWidth interoperabilityIdentifier liftingCapacity maximumPermittedDraught radarConspicuous status*=1.4.6.7.8.12 verticalLength verticalUncertainty visualProminence scaleMinimum information* pictorialRepresentation
+F FogSignal p categoryOfFogSignal! featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* signalFrequency signalGeneration signalGroup signalPeriod signalSequence* status*=1.2.4.5.7.8.15 valueOfMaximumRange scaleMinimum information*
+F FortifiedStructure pcs categoryOfFortifiedStructure condition=1.2 featureName* height interoperabilityIdentifier natureOfConstruction*=1.2.3.6.7 radarConspicuous reportedDate status*=4.7.8.12.13.14.28 verticalLength visualProminence scaleMinimum information* pictorialRepresentation inTheWater
+F FoulGround ps featureName* interoperabilityIdentifier qualityOfVerticalMeasurement*=1.2.3.4.6.7.8.9 reportedDate status*=13.18.28 techniqueOfVerticalMeasurement* valueOfSounding verticalUncertainty scaleMinimum information*
+F FreePortArea s featureName* interoperabilityIdentifier status*=1.6.8.14 scaleMinimum information*
+F Gate pcs categoryOfGate condition=1.2.5 depthRangeMinimumValue featureName* horizontalClearanceOpen interoperabilityIdentifier natureOfConstruction*=1.2.6.7 qualityOfVerticalMeasurement*=2.3.4.6.7 status*=1.4.6.16.17 verticalClearanceOpen verticalUncertainty scaleMinimum information*
+F Gridiron s featureName* horizontalLength horizontalWidth interoperabilityIdentifier natureOfConstruction*=1.2.6.7.11 status*=1.4.6.8.14.28 verticalLength waterLevelEffect=1.4.5 scaleMinimum information*
+F HarbourAreaAdministrative s featureName* interoperabilityIdentifier status*=1.4.6.8.14 scaleMinimum information*
+F HarbourFacility ps categoryOfHarbourFacility!* communicationChannel* condition=1.2.3.5 featureName* fixedDateRange interoperabilityIdentifier natureOfConstruction*=1.2.3.6.7 periodicDateRange* product=1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.25 reportedDate restriction*=1.2.3.4.5.6.8.9.10.11.12.13.15.16.17.18.19.20.21.23.24.27 status*=1.4.5.6.7.8.9.12.13.14.16.17 vesselSpeedLimit* scaleMinimum information* pictorialRepresentation
+F Helipad p condition=1.2.3.5 featureName* interoperabilityIdentifier natureOfConstruction*=1.2.4.5.6.7 periodicDateRange* reportedDate status*=1.2.4.5.6.7.8.12.14 scaleMinimum information*
+F HighConfidenceDepthArea s depthRangeMinimumValue! interoperabilityIdentifier sweptDate scaleMinimum information*
+F Hulk ps categoryOfHulk* colour* colourPattern condition=1.2.5 featureName* fixedDateRange horizontalLength horizontalWidth interoperabilityIdentifier periodicDateRange* radarConspicuous reportedDate verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F IceArea s categoryOfIce! elevation featureName* height interoperabilityIdentifier periodicDateRange* reportedDate status*=1.5.18 verticalLength visualProminence scaleMinimum information*
+F InformationArea ps featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* reportedDate scaleMinimum information* pictorialRepresentation
+F InshoreTrafficZone s fixedDateRange interoperabilityIdentifier restriction*=1.2.3.4.5.6.8.9.10.11.12.13.16.17.18.19.20.21.22.23.24.25.27 status*=1.3.6.9.16.17 vesselSpeedLimit* scaleMinimum information*
+F InstallationBuoy p buoyShape! categoryOfInstallationBuoy colour!* colourPattern featureName* fixedDateRange interoperabilityIdentifier natureOfConstruction*=7.11 periodicDateRange* product*=1.2.18.19 radarConspicuous status*=1.2.4.5.7.8.18 visualProminence scaleMinimum information* pictorialRepresentation
+F IslandGroup sn featureName!* interoperabilityIdentifier scaleMinimum information*
+F IsolatedDangerBeacon p beaconShape! colour!* colourPattern condition=1.2.5 elevation featureName* fixedDateRange height interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=1.2.6.7.8 periodicDateRange* radarConspicuous reportedDate status*=1.2.4.5.7.8.12.18 topmark verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F IsolatedDangerBuoy p buoyShape! colour!* colourPattern featureName* fixedDateRange interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=6.7.8.11 periodicDateRange* radarConspicuous status*=1.2.5.7.8.18 topmark verticalLength scaleMinimum information* pictorialRepresentation
+F Lake s elevation featureName* interoperabilityIdentifier status=5 scaleMinimum information*
+F LandArea pcs condition=1.3.5 featureName* interoperabilityIdentifier reportedDate status=18 scaleMinimum information*
+F LandElevation pc elevation! featureName* interoperabilityIdentifier visualProminence scaleMinimum information*
+F LandRegion pcs categoryOfLandRegion* featureName* interoperabilityIdentifier natureOfSurface* waterLevelEffect=1.6 scaleMinimum information*
+F Landmark pcs categoryOfLandmark!* categoryOfSpecialPurposeMark*=16.17.41 colour* colourPattern condition=1.2.4.5 elevation featureName* function* height interoperabilityIdentifier natureOfConstruction*=1.2.3.6.7.8.11.12 numberOfFeatures radarConspicuous reportedDate status*=2.4.5.7.8.12.13.14 verticalLength visualProminence! scaleMinimum information* pictorialRepresentation inTheWater
+F LateralBeacon p beaconShape! categoryOfLateralMark! colour!* colourPattern condition=1.2.5 elevation featureName* fixedDateRange interoperabilityIdentifier height marksNavigationalSystemOf natureOfConstruction*=1.2.6.7.8 periodicDateRange* radarConspicuous reportedDate status*=1.2.4.5.7.8.12.18 topmark verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F LateralBuoy p buoyShape! categoryOfLateralMark! colour!* colourPattern featureName* fixedDateRange interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=6.7.8.11 periodicDateRange* radarConspicuous status*=1.2.5.7.8.18 topmark verticalLength scaleMinimum information* pictorialRepresentation
+F LightAirObstruction p colour*=1.3.4.5.6.9.10.11 datumDifferenceInformation exhibitionConditionOfLight featureName* fixedDateRange flareBearing interoperabilityIdentifier height lightVisibility* numberOfFeatures periodicDateRange* rhythmOfLight status*=1.2.4.5.6.7.8.11.14.15.16.17 valueOfNominalRange scaleMinimum information*
+F LightAllAround p categoryOfLight* colour!*=1.3.4.5.6.9.10.11 datumDifferenceInformation exhibitionConditionOfLight featureName* fixedDateRange flareBearing height interoperabilityIdentifier lightVisibility=1.2 majorLight marksNavigationalSystemOf numberOfFeatures periodicDateRange* rhythmOfLight! signalGeneration=5.6 status*=1.2.4.5.6.7.8.11.14.15.16.17 valueOfNominalRange verticalLength scaleMinimum information*
+F LightFloat p colour!* colourPattern featureName* fixedDateRange horizontalLength horizontalWidth interoperabilityIdentifier natureOfConstruction*=6.7.11 periodicDateRange* radarConspicuous status*=1.2.4.5.7.8.14.16.17 topmark verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F LightFogDetector p colour*=1.3.4.5.6.9.10.11 datumDifferenceInformation featureName* fixedDateRange flareBearing height interoperabilityIdentifier periodicDateRange* rhythmOfLight signalGeneration=5.6 status*=1.2.4.5.6.7.8.11.14.15.16.17 verticalLength scaleMinimum information*
+F LightSectored p categoryOfLight* datumDifferenceInformation exhibitionConditionOfLight featureName* fixedDateRange height interoperabilityIdentifier marksNavigationalSystemOf numberOfFeatures periodicDateRange* sectorCharacteristics!* signalGeneration=5.6 status*=1.2.4.5.6.7.8.11.14.15.16.17 scaleMinimum information*
+F LightVessel p colour!* colourPattern featureName* fixedDateRange horizontalLength horizontalWidth interoperabilityIdentifier natureOfConstruction*=6.7 periodicDateRange* radarConspicuous status*=1.2.4.5.7.8.14.16.17 verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F LocalDirectionOfBuoyage s interoperabilityIdentifier marksNavigationalSystemOf! orientationValue! scaleMinimum information*
+F LocalMagneticAnomaly pcs featureName* interoperabilityIdentifier reportedDate valueOfLocalMagneticAnomaly!* scaleMinimum information*
+F LockBasin s featureName* fixedDateRange periodicDateRange* horizontalClearanceFixed horizontalLength horizontalWidth interoperabilityIdentifier status*=1.4.6.8.13.14.16.17 scaleMinimum information*
+F LogPond ps featureName* interoperabilityIdentifier periodicDateRange* status*=1.2.5.6.7.8 scaleMinimum information*
+F MagneticVariation pcs interoperabilityIdentifier referenceYearForMagneticVariation! valueOfAnnualChangeInMagneticVariation! valueOfMagneticVariation! scaleMinimum information*
+F MarineFarmCulture pcs categoryOfMarineFarmCulture expositionOfSounding=1.2 featureName* fixedDateRange height interoperabilityIdentifier periodicDateRange* qualityOfVerticalMeasurement*=1.2.3.4.6.7.8.9 restriction*=1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.39 status*=1.2.4.5.6.7.8.14.16.17.28 valueOfSounding verticalLength verticalUncertainty vesselSpeedLimit* waterLevelEffect!=1.2.3.4.5.7 scaleMinimum information*
+F MarinePollutionRegulationsArea s featureName* interoperabilityIdentifier regulationCitation scaleMinimum information*
+F MilitaryPracticeArea ps categoryOfMilitaryPracticeArea* featureName* fixedDateRange interoperabilityIdentifier nationality periodicDateRange* restriction*=1.2.3.4.5.6.7.8.9.10.11.12.13.15.16.17.18.19.20.21.22.23.24.25.26.27.39 status*=1.2.5.6.7.16.17 vesselSpeedLimit* scaleMinimum information*
+F MooringArea ps categoryOfMooringArea* featureName* fixedDateRange interoperabilityIdentifier maximumPermittedDraught maximumPermittedVesselLength periodicDateRange* restriction*=1.2.3.4.5.6.8.9.10.11.12.13.15.16.17.18.19.20.21.23.24.25.27.39.42 status*=1.2.3.5.6.7.8.9.14 scaleMinimum information* vesselSpeedLimit*
+F MooringBuoy p buoyShape! colour* colourPattern featureName* fixedDateRange interoperabilityIdentifier maximumPermittedDraught maximumPermittedVesselLength natureOfConstruction*=7.8.11 periodicDateRange* status*=1.2.4.5.7.8.18 topmark verticalLength visitorsMooring scaleMinimum information* pictorialRepresentation
+F MooringTrot sn featureName* fixedDateRange interoperabilityIdentifier scaleMinimum information*
+F NavigationLine c categoryOfNavigationLine! fixedDateRange interoperabilityIdentifier measuredDistance orientation! periodicDateRange* status*=1.2.5.7.8.14 scaleMinimum information*
+F NavigationalSystemOfMarks s marksNavigationalSystemOf! interoperabilityIdentifier information*
+F Obstruction pcs categoryOfObstruction condition=1.2.5 expositionOfSounding featureName* height interoperabilityIdentifier maximumPermittedDraught natureOfSurface* product*=1.2.3.8.23 qualityOfVerticalMeasurement*=1.2.3.4.6.7.8.9 reportedDate status*=1.4.5.7.8.13.18.28 techniqueOfVerticalMeasurement* valueOfSounding verticalLength verticalUncertainty waterLevelEffect!=1.2.3.4.5.7 scaleMinimum information* defaultClearanceDepth surroundingDepth!
+F OffshorePlatform ps categoryOfOffshorePlatform colour* colourPattern condition=1.2.5 featureName* fixedDateRange flareStack height interoperabilityIdentifier product*=1.2.3.18.19.23 radarConspicuous reportedDate status*=1.2.4.7.8.12.28 verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F OffshoreProductionArea s categoryOfOffshoreProductionArea condition=1.2.4.5 featureName* fixedDateRange height interoperabilityIdentifier product*=1.2.4.6.10.14.23 radarConspicuous reportedDate restriction*=1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.39 status*=1.4.7.8.12.28 verticalLength vesselSpeedLimit* visualProminence waterLevelEffect=2.3.4.7 scaleMinimum information*
+F OilBarrier c categoryOfOilBarrier condition=1.2.5 featureName* fixedDateRange interoperabilityIdentifier reportedDate status*=1.2.4.5.7.8 scaleMinimum information*
+F PhysicalAISAidToNavigation p estimatedRangeOfTransmission featureName* fixedDateRange interoperabilityIdentifier mMSICode periodicDateRange* status=1.5.7 scaleMinimum information*
+F Pile pcs categoryOfPile colour* colourPattern condition=1.2.5 featureName* fixedDateRange height interoperabilityIdentifier radarConspicuous reportedDate status*=1.4.6.7.8.12.14 verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F PilotBoardingPlace ps categoryOfPilotBoardingPlace categoryOfPreference communicationChannel* destination* featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* pilotMovement* status*=1.2.5.6.9.16.17.28 scaleMinimum information*
+F PilotageDistrict s communicationChannel* featureName* interoperabilityIdentifier scaleMinimum information*
+F PipelineOverhead c categoryOfPipelinePipe=2.3.4.6 condition=1.5 featureName* fixedDateRange interoperabilityIdentifier numberOfFeatures product*=1.2.3.7.8.9.18.19.20.22 radarConspicuous reportedDate status*=1.4.7.12 verticalClearanceFixed visualProminence scaleMinimum information*
+F PipelineSubmarineOnLand c buriedDepth categoryOfPipelinePipe* condition=1.5 depthRangeMinimumValue depthRangeMaximumValue featureName* fixedDateRange interoperabilityIdentifier numberOfFeatures product*=1.2.3.7.8.9.18.19 reportedDate restriction*=1.3.4.5.8.9.11.12.13.14.16.17.18.20.23.24.25.26.39 status*=1.4.7.12 verticalUncertainty scaleMinimum information* pictorialRepresentation
+F Pontoon cs condition=1.2.5 featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* radarConspicuous status*=1.2.4.5.6.7.8.12.14 verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F PrecautionaryArea ps featureName* fixedDateRange iMOAdopted interoperabilityIdentifier restriction*=1.2.3.4.5.6.8.9.10.11.12.13.14.16.17.18.19.20.21.22.23.24.25.27 status*=1.9.28 vesselSpeedLimit* scaleMinimum information!*
+F ProductionStorageArea ps categoryOfProductionArea! condition=1.2.3.5 elevation featureName* fixedDateRange height interoperabilityIdentifier product*=1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.25 radarConspicuous reportedDate status*=4.12 verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F PylonBridgeSupport ps categoryOfPylon! colour* colourPattern condition=1.2.5 featureName* fixedDateRange height interoperabilityIdentifier natureOfConstruction*=1.2.6.7.11 numberOfFeatures radarConspicuous reportedDate status*=4.12 verticalLength visualProminence waterLevelEffect=1.2.3.4.5.6 scaleMinimum information* pictorialRepresentation
+F QualityOfBathymetricData s categoryOfTemporalVariation!=1.2.3.5.6 dataAssessment! depthRangeMaximumValue depthRangeMinimumValue featuresDetected! fullSeafloorCoverageAchieved! interoperabilityIdentifier surveyDateRange zoneOfConfidence!* information*
+F QualityOfNonBathymetricData s categoryOfTemporalVariation=1.4 horizontalDistanceUncertainty horizontalPositionUncertainty! interoperabilityIdentifier orientationUncertainty surveyDateRange verticalUncertainty information*
+F QualityOfSurvey cs depthRangeMaximumValue depthRangeMinimumValue featuresDetected fullSeafloorCoverageAchieved interoperabilityIdentifier lineSpacingMaximum lineSpacingMinimum measurementDistanceMaximum measurementDistanceMinimum qualityOfHorizontalMeasurement qualityOfVerticalMeasurement* scaleValueMaximum scaleValueMinimum surveyAuthority! surveyDateRange! surveyType!* techniqueOfVerticalMeasurement* information*
+F RadarLine c featureName* interoperabilityIdentifier orientationValue! status*=1.2.3.4.7 scaleMinimum information*
+F RadarRange s communicationChannel* featureName* fixedDateRange interoperabilityIdentifier status*=1.2.4.7 scaleMinimum information*
+F RadarReflector p fixedDateRange height interoperabilityIdentifier periodicDateRange* status*=1.4.8 scaleMinimum information*
+F RadarStation p callSign categoryOfRadarStation* communicationChannel* featureName* height interoperabilityIdentifier periodicDateRange* status*=1.2.4.7.8 valueOfMaximumRange scaleMinimum information*
+F RadarTransponderBeacon p categoryOfRadarTransponderBeacon! featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* radarWaveLength* sectorLimit signalGroup signalSequence* status*=1.2.4.5.7.8 valueOfMaximumRange scaleMinimum information*
+F RadioCallingInPoint pc communicationChannel* featureName* fixedDateRange interoperabilityIdentifier orientationValue* periodicDateRange* status*=1.3.4.5.6.7.9 trafficFlow! scaleMinimum information*
+F RadioStation p callSign categoryOfRadioStation* communicationChannel* estimatedRangeOfTransmission featureName* fixedDateRange frequencyPair interoperabilityIdentifier periodicDateRange* status*=1.2.4.5.7.8 scaleMinimum information*
+F Railway c condition=1.2.5 featureName* height interoperabilityIdentifier reportedDate status*=1.4.6.12.13.14 scaleMinimum information*
+F RangeSystem csn featureName* fixedDateRange interoperabilityIdentifier maximumPermittedDraught scaleMinimum information*
+F Rapids cs featureName* interoperabilityIdentifier verticalLength scaleMinimum information*
+F RecommendedRouteCentreline c basedOnFixedMarks! depthRangeMinimumValue featureName* fixedDateRange interoperabilityIdentifier orientationValue periodicDateRange* qualityOfVerticalMeasurement*=1.2.3.4.6 status*=1.5.6.9 techniqueOfVerticalMeasurement*=1.3.8.9.13.15.16.17.18 trafficFlow verticalUncertainty scaleMinimum information*
+F RecommendedTrack c basedOnFixedMarks! depthRangeMinimumValue featureName* fixedDateRange interoperabilityIdentifier maximumPermittedDraught orientationValue! periodicDateRange* qualityOfVerticalMeasurement*=1.2.6 status*=1.2.5.6.8.9.14 techniqueOfVerticalMeasurement*=1.2.3.8.9.13.15.16.17.18 trafficFlow! verticalUncertainty scaleMinimum information*
+F RecommendedTrafficLanePart ps fixedDateRange interoperabilityIdentifier orientationValue! status*=1.6.9 scaleMinimum information*
+F RescueStation ps categoryOfRescueStation* communicationChannel* featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* status*=1.2.4.5.7.8.14.16.17 scaleMinimum information*
+F RestrictedArea s categoryOfRestrictedArea* featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* restriction!* status*=1.2.3.4.5.6.7.9.18.28 vesselSpeedLimit* scaleMinimum information*
+F Retroreflector p colour*=1.3.4.5.6.7.8.9.10.11.12.13 colourPattern fixedDateRange height interoperabilityIdentifier periodicDateRange* status*=1.4.8 scaleMinimum information*
+F River cs featureName* interoperabilityIdentifier status=5 scaleMinimum information*
+F Road cs categoryOfRoad condition=1.2.5 featureName* interoperabilityIdentifier natureOfConstruction*=4.5 reportedDate status*=1.4.6.7.8.12.13.14 scaleMinimum information*
+F Runway cs condition=1.2.3.5 featureName* interoperabilityIdentifier natureOfConstruction*=1.2.4.5.6.7 periodicDateRange* reportedDate status*=1.2.4.5.6.7.8.12.14 scaleMinimum information*
+F SafeWaterBeacon p beaconShape! colour!* colourPattern condition=1.2.5 elevation featureName* fixedDateRange height interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=1.2.6.7.8 periodicDateRange* radarConspicuous reportedDate status*=1.2.4.5.7.8.12.18 topmark verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F SafeWaterBuoy p buoyShape! colour!* colourPattern featureName* fixedDateRange interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=6.7.8.11 periodicDateRange* radarConspicuous status*=1.2.5.7.8.18 topmark verticalLength scaleMinimum information* pictorialRepresentation
+F Sandwave pcs interoperabilityIdentifier verticalLength scaleMinimum information*
+F SeaAreaNamedWaterArea ps categoryOfSeaArea featureName* interoperabilityIdentifier scaleMinimum information*
+F SeabedArea pcs featureName* interoperabilityIdentifier surfaceCharacteristics!* waterLevelEffect=3.4.5 scaleMinimum information*
+F Seagrass ps featureName* interoperabilityIdentifier scaleMinimum information*
+F SeaplaneLandingArea ps featureName* interoperabilityIdentifier periodicDateRange* restriction*=1.2.3.4.5.6.7.8.9.10.11.12.13.15.16.17.18.19.20.21.22.23.24.25.27.39 status*=1.2.3.4.5.6.7.8.9.14 vesselSpeedLimit* scaleMinimum information*
+F SeparationZoneOrLine cs fixedDateRange interoperabilityIdentifier status*=1.3.9.28 scaleMinimum information*
+F ShorelineConstruction pcs categoryOfShorelineConstruction colour* colourPattern condition=1.2.3.5 featureName* fixedDateRange height horizontalClearanceFixed horizontalLength horizontalWidth interoperabilityIdentifier natureOfConstruction*=1.2.3.4.5.6.7.8.11 radarConspicuous reportedDate status*=1.2.3.4.6.7.8.12.13.14.28 verticalLength visualProminence waterLevelEffect scaleMinimum information*
+F SignalStationTraffic ps categoryOfSignalStationTraffic!* communicationChannel* featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* status*=1.2.4.5.7.8.12.14.15.16.17 scaleMinimum information*
+F SignalStationWarning ps categoryOfSignalStationWarning!* communicationChannel* featureName* fixedDateRange interoperabilityIdentifier periodicDateRange* status*=1.2.4.5.7.8.12.14.15.16.17 scaleMinimum information*
+F SiloTank ps buildingShape categoryOfSiloTank colour* colourPattern condition=1.2.5 elevation featureName* height interoperabilityIdentifier natureOfConstruction*=1.2.6.7.8 numberOfFeatures product*=1.2.3.5.7.8.9.13.14.16.18.19.20.21.22.24 radarConspicuous reportedDate status*=4.12.13 verticalLength visualProminence scaleMinimum information* pictorialRepresentation inTheWater
+F SlopeTopline c categoryOfSlope=1.2.6 colour*=1.2.3.4.6.7.8.11.13 elevation featureName* interoperabilityIdentifier natureOfSurface*=4.5.6.7.9.11 radarConspicuous visualProminence scaleMinimum information* inTheWater
+F SlopingGround ps categoryOfSlope colour*=1.2.3.4.6.7.8.11.13 featureName* interoperabilityIdentifier natureOfSurface*=4.5.6.7.9.11 radarConspicuous visualProminence scaleMinimum information*
+F SmallCraftFacility ps categoryOfSmallCraftFacility!* featureName* interoperabilityIdentifier periodicDateRange* status*=1.2.3.4.5.6.7.8.9.12.14.16.17 scaleMinimum information* pictorialRepresentation
+F Sounding m featureName* interoperabilityIdentifier qualityOfVerticalMeasurement*=1.3.4.8.9 reportedDate status=18 techniqueOfVerticalMeasurement* scaleMinimum information*
+F SoundingDatum s datumDifferenceInformation* interoperabilityIdentifier verticalDatum!=1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.19.22.23.24.25.26.27.44.50 information*
+F SpanFixed cs fixedDateRange horizontalClearanceFixed interoperabilityIdentifier verticalClearanceFixed! scaleMinimum information* pictorialRepresentation
+F SpanOpening cs fixedDateRange horizontalClearanceFixed interoperabilityIdentifier verticalClearanceClosed! verticalClearanceOpen! scaleMinimum information* pictorialRepresentation
+F SpecialPurposeGeneralBeacon p beaconShape! categoryOfSpecialPurposeMark!*=1.2.3.4.5.6.7.8.10.11.12.14.16.17.18.19.20.21.22.23.24.25.26.27.28.29.30.31.32.33.34.35.36.37.39.40.41.42.43.44.45.46.47.48.49.50.51.52.53.54.55.56.57.58.60.61.62.63 colour!* colourPattern condition=1.2.5 elevation featureName* fixedDateRange height interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=1.2.6.7.8 periodicDateRange* radarConspicuous reportedDate status*=1.2.4.5.7.8.12.18 topmark verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F SpecialPurposeGeneralBuoy p buoyShape! categoryOfSpecialPurposeMark!*=1.2.3.4.5.6.7.8.9.10.11.12.14.15.17.18.19.20.21.22.23.24.25.26.27.28.29.30.31.32.33.34.35.36.37.39.40.42.43.45.46.47.48.49.50.51.52.53.54.55.56.57.58.59.60.61.62.63 colour!* colourPattern featureName* fixedDateRange interoperabilityIdentifier marksNavigationalSystemOf natureOfConstruction*=6.7.8.11 periodicDateRange* radarConspicuous status*=1.2.5.7.8.18 topmark verticalLength scaleMinimum information* pictorialRepresentation
+F Spring p featureName* interoperabilityIdentifier scaleMinimum information*
+F StraightTerritorialSeaBaseline c interoperabilityIdentifier nationality! scaleMinimum information*
+F StructureOverNavigableWater s categoryOfStructure* colour* colourPattern condition=1.2.5 featureName* fixedDateRange height horizontalClearanceFixed! horizontalLength horizontalWidth interoperabilityIdentifier natureOfConstruction*=1.2.6.7.8.11.12 periodicDateRange* product=7.12.13.21.22.25 radarConspicuous reportedDate status*=1.4.5.7.8.12.14 verticalClearanceFixed! verticalLength visualProminence scaleMinimum information* pictorialRepresentation
+F SubmarinePipelineArea ps categoryOfPipelinePipe*=2.3.4.5.6 featureName* fixedDateRange interoperabilityIdentifier product*=1.2.3.7.8.18.19 restriction*=1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.23.24.25.26.27.39 status*=1.4.7 vesselSpeedLimit* scaleMinimum information*
+F SubmarineTransitLane s featureName* interoperabilityIdentifier nationality restriction*=1.2.3.4.5.6.7.8.9.10.11.12.13.16.17.18.19.20.21.22.23.24.25.27 vesselSpeedLimit* scaleMinimum information*
+F TerritorialSeaArea cs inDispute interoperabilityIdentifier nationality!* restriction*=2.4.6.8.9.10.12.17.18.19.20.21.22.23.24.27 vesselSpeedLimit* scaleMinimum information*
+F TextPlacement p textOffsetBearing! textOffsetDistance! textRotation textType!* scaleMinimum
+F TidalStreamFloodEbb ps categoryOfTidalStream! featureName* fixedDateRange interoperabilityIdentifier orientationValue! speed! scaleMinimum information*
+F TidalStreamPanelData ps featureName* interoperabilityIdentifier stationName! stationNumber tidalStreamPanelValues!* scaleMinimum information*
+F Tideway cs featureName* interoperabilityIdentifier scaleMinimum information*
+F TrafficSeparationScheme sn featureName* fixedDateRange iMOAdopted interoperabilityIdentifier maximumPermittedDraught scaleMinimum information*
+F TrafficSeparationSchemeBoundary c fixedDateRange interoperabilityIdentifier status*=1.3.9.28 scaleMinimum information*
+F TrafficSeparationSchemeCrossing s fixedDateRange interoperabilityIdentifier restriction*=1.2.3.4.5.6.8.9.10.11.12.13.16.17.18.19.20.21.22.23.24.25.27 status*=1.3.6.9 vesselSpeedLimit* scaleMinimum information*
+F TrafficSeparationSchemeLanePart s fixedDateRange interoperabilityIdentifier orientationValue restriction*=1.2.3.4.5.6.8.9.10.11.12.13.16.17.18.19.20.21.22.23.24.25.27 status*=1.3.6.9.28 vesselSpeedLimit* scaleMinimum information*
+F TrafficSeparationSchemeRoundabout s fixedDateRange interoperabilityIdentifier restriction*=1.2.3.4.5.6.8.9.10.11.12.13.16.17.18.19.20.21.22.23.24.25.27 status*=1.3.6.9 vesselSpeedLimit* scaleMinimum information*
+F Tunnel cs condition=1.2.5 featureName* horizontalClearanceFixed interoperabilityIdentifier reportedDate status*=1.3.4.6.8.14 verticalClearanceFixed scaleMinimum information* pictorialRepresentation
+F TwoWayRoute sn featureName* fixedDateRange interoperabilityIdentifier maximumPermittedDraught scaleMinimum information*
+F TwoWayRoutePart s basedOnFixedMarks depthRangeMinimumValue fixedDateRange interoperabilityIdentifier orientationValue! qualityOfVerticalMeasurement*=1.2.3.4.6 status*=1.3.6.9 techniqueOfVerticalMeasurement*=1.3.5.8.9.13.15.16.17.18 trafficFlow! verticalUncertainty scaleMinimum information*
+F UnderwaterAwashRock p expositionOfSounding featureName* interoperabilityIdentifier natureOfSurface=14 qualityOfVerticalMeasurement*=1.2.3.4.6.7.8.9 reportedDate status=18 techniqueOfVerticalMeasurement* valueOfSounding! verticalUncertainty waterLevelEffect!=3.4.5 scaleMinimum information* defaultClearanceDepth surroundingDepth!
+F UnsurveyedArea s interoperabilityIdentifier information*
+F UpdateInformation pcsn fixedDateRange interoperabilityIdentifier updateNumber! updateType! scaleMinimum source information*
+F Vegetation pcs categoryOfVegetation! elevation featureName* height interoperabilityIdentifier verticalLength visualProminence scaleMinimum information*
+F VerticalDatumOfData s interoperabilityIdentifier verticalDatum!=3.13.16.17.18.19.20.21.24.25.26.28.29.30.44 information*
+F VesselTrafficServiceArea s featureName* interoperabilityIdentifier scaleMinimum information*
+F VirtualAISAidToNavigation p estimatedRangeOfTransmission featureName* fixedDateRange interoperabilityIdentifier mMSICode periodicDateRange* status=1.5.7 virtualAISAidToNavigationType! scaleMinimum information*
+F WaterTurbulence pcs categoryOfWaterTurbulence! featureName* interoperabilityIdentifier scaleMinimum information*
+F Waterfall pc featureName* interoperabilityIdentifier verticalLength visualProminence scaleMinimum information*
+F WeedKelp ps categoryOfWeedKelp featureName* interoperabilityIdentifier scaleMinimum information*
+F WindTurbine p colour* colourPattern condition=1.4.5 elevation featureName* fixedDateRange height interoperabilityIdentifier natureOfConstruction*=2.6.7.8.11 numberOfFeatures radarConspicuous reportedDate status*=1.2.4.5.7.8.12.13.14.28 verticalClearanceFixed verticalLength visualProminence waterLevelEffect=2.7 scaleMinimum information* pictorialRepresentation inTheWater
+F Wreck ps categoryOfWreck expositionOfSounding featureName* height interoperabilityIdentifier qualityOfVerticalMeasurement*=1.2.3.4.6.7.8.9 radarConspicuous reportedDate status*=7.13.18 techniqueOfVerticalMeasurement* valueOfSounding verticalUncertainty visualProminence waterLevelEffect!=1.2.3.4.5 scaleMinimum information* pictorialRepresentation defaultClearanceDepth surroundingDepth!

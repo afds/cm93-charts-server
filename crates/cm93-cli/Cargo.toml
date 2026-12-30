@@ -14,5 +14,6 @@ cm93-decode = { path = "../cm93-decode" }
 cm93-normalize = { path = "../cm93-normalize" }
 cm93-tile = { path = "../cm93-tile" }
 cm93-mbtiles = { path = "../cm93-mbtiles" }
+cm93-s101 = { path = "../cm93-s101" }
 clap.workspace = true
 anyhow.workspace = true

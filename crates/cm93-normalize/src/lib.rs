@@ -20,13 +20,51 @@ pub use types::{
     Polygon, Position3D,
 };
 
-use cm93_decode::{Cell, Dictionary};
+use cm93_decode::{Cell, Dictionary, Point2D};
 
 use attributes::decode_attributes;
 use geometry::{
     build_line_string, build_polygon, has_distinct_points, ring_is_closed, transform_point,
     transform_point3d, warn,
 };
+
+/// A feature's attributes with the values [`Options::opencpn`] gives them, but under
+/// CM93's own names: for converters that do not want OpenCPN's substitutions.
+pub fn feature_attributes(
+    dictionary: &Dictionary,
+    feature: &cm93_decode::Feature,
+) -> Vec<Attribute> {
+    let mut decoded = NormalizedFeature::default();
+    decode_attributes(dictionary, feature, 0, &mut Vec::new(), &mut decoded, true);
+    for attribute in &mut decoded.attributes {
+        if let AttributeValue::Real(value) = &mut attribute.value {
+            *value = opencpn::shortest_decimal(*value);
+        }
+    }
+    decoded.attributes
+}
+
+/// Where a raw cell point lies.
+pub fn position(cell: &Cell, point: Point2D) -> LonLat {
+    transform_point(cell, point)
+}
+
+/// The depth in metres of a raw sounding.
+pub fn sounding_depth(z: u16) -> f64 {
+    geometry::sounding_depth(z)
+}
+
+/// The latest date (`YYYYMMDD`) at which a cell's data was updated or recorded.
+pub fn edition_date<'a>(attributes: impl IntoIterator<Item = &'a Attribute>) -> Option<&'a str> {
+    attributes
+        .into_iter()
+        .filter(|a| matches!(a.key.as_str(), "NMDATE" | "CPDATE" | "RECDAT"))
+        .filter_map(|a| match &a.value {
+            AttributeValue::String(date) if date.len() == 8 => Some(date.as_str()),
+            _ => None,
+        })
+        .max()
+}
 
 /// Controls which fields the normalizer emits and whether geometryless features are
 /// dropped.

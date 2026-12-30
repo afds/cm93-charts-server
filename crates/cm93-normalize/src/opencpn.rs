@@ -33,7 +33,7 @@ pub fn is_named_by_text(class: &str) -> bool {
 
 /// CM93 stores reals in 32 bits: a bearing of 83.6 widens to 83.5999984741211,
 /// which a chart label then spells out. Take the number that was meant.
-fn shortest_decimal(value: f64) -> f64 {
+pub(crate) fn shortest_decimal(value: f64) -> f64 {
     (value as f32).to_string().parse().unwrap_or(value)
 }
 

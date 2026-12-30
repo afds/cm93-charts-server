@@ -1,0 +1,11 @@
+[package]
+name = "cm93-s101"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Converts CM93 cells to IHO S-101 datasets in an S-100 exchange set."
+
+[dependencies]
+cm93-decode = { path = "../cm93-decode" }
+cm93-normalize = { path = "../cm93-normalize" }
+thiserror.workspace = true

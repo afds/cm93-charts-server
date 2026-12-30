@@ -244,6 +244,7 @@ dependencies = [
  "cm93-decode",
  "cm93-mbtiles",
  "cm93-normalize",
+ "cm93-s101",
  "cm93-tile",
 ]
 
@@ -269,6 +270,15 @@ name = "cm93-normalize"
 version = "0.1.2"
 dependencies = [
  "cm93-decode",
+]
+
+[[package]]
+name = "cm93-s101"
+version = "0.1.2"
+dependencies = [
+ "cm93-decode",
+ "cm93-normalize",
+ "thiserror",
 ]
 
 [[package]]

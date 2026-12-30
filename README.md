@@ -74,13 +74,14 @@ ticked under **Settings → Map → Vector Charts → Layers**.
 ## More
 
 - [Server](docs/server.md): options, routes and how chart scales are chosen
-- [Other uses](docs/other-uses.md): QGIS, MapLibre and MBTiles files
+- [Other uses](docs/other-uses.md): QGIS, MapLibre, MBTiles files and conversion to S-101
 - [Development](docs/development.md): code layout, tests and known problems
 
 ## Credits
 
 CM93 support builds on [OpenCPN](https://github.com/OpenCPN/OpenCPN). The table that
 decodes CM93 files comes from its `cm93.cpp`, and the choice of chart scales and the
-translation to S-57 follow it.
+translation to S-57 follow it. The conversion to S-101 follows the IHO's S-65 and S-101
+feature catalogue.
 
 Licensed under [Apache-2.0](LICENSE).

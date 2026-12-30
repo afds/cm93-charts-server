@@ -1,6 +1,6 @@
 //! `cm93` command-line tiler.
 //!
-//! The `tile` and `inspect` subcommands, wiring decode → normalize → tile → MBTiles.
+//! The `tile` (decode → normalize → tile → MBTiles), `s101` and `inspect` subcommands.
 //! The `--dictionary` is discovered automatically when not given.
 
 use std::collections::BTreeMap;
@@ -32,6 +32,8 @@ struct Cli {
 enum Command {
     /// Render a CM93 dataset to an MBTiles bundle.
     Tile(TileArgs),
+    /// Convert a CM93 dataset to an S-100 exchange set of S-101 charts.
+    S101(S101Args),
     /// Summarize a CM93 dataset's feature classes without producing tiles.
     Inspect(InspectArgs),
 }
@@ -55,6 +57,21 @@ struct TileArgs {
 }
 
 #[derive(Args)]
+struct S101Args {
+    /// CM93 dataset directory or single cell file.
+    source: PathBuf,
+    /// Directory to write the exchange set (S100_ROOT) to.
+    #[arg(long)]
+    out: PathBuf,
+    /// Only cells reaching into this area: west,south,east,north in degrees.
+    #[arg(long, value_parser = parse_bounds, allow_hyphen_values = true)]
+    bounds: Option<[f64; 4]>,
+    /// Cells to convert at once [default: one per processor].
+    #[arg(long, default_value_t = 0, hide_default_value = true)]
+    threads: usize,
+}
+
+#[derive(Args)]
 struct InspectArgs {
     /// CM93 dataset directory or single cell file.
     source: PathBuf,
@@ -72,6 +89,20 @@ fn parse_zoom(s: &str) -> Result<(u32, u32)> {
         let z: u32 = s.trim().parse().context("invalid zoom")?;
         Ok((z, z))
     }
+}
+
+fn parse_bounds(s: &str) -> Result<[f64; 4], String> {
+    let numbers: Vec<f64> = s
+        .split(',')
+        .map(|n| n.trim().parse().map_err(|_| format!("not a number: {n}")))
+        .collect::<Result<_, _>>()?;
+    let bounds: [f64; 4] = numbers
+        .try_into()
+        .map_err(|_| "expected west,south,east,north".to_string())?;
+    if bounds[1] > bounds[3] {
+        return Err("south is north of north".to_string());
+    }
+    Ok(bounds)
 }
 
 fn load_dictionary(explicit: &Option<PathBuf>, source: &std::path::Path) -> Result<Dictionary> {
@@ -153,6 +184,50 @@ fn run_tile(dictionary: &Option<PathBuf>, args: &TileArgs) -> Result<()> {
 
     eprintln!("Processed cells: {cells_ok} (failed {cells_failed})");
     eprintln!("Tiles written:  {tiles_total}");
+    Ok(())
+}
+
+fn run_s101(dictionary: &Option<PathBuf>, args: &S101Args) -> Result<()> {
+    let dict = load_dictionary(dictionary, &args.source)?;
+    let options = cm93_s101::Options {
+        bounds: args.bounds,
+        threads: args.threads,
+    };
+    let progress = |done: usize, total: usize| {
+        if done.is_multiple_of(100) || done == total {
+            eprint!("\r{done} of {total} cells");
+        }
+    };
+    let report = cm93_s101::convert_dataset(&args.source, &dict, &args.out, &options, progress)?;
+    eprintln!();
+
+    let megabytes = |bytes: u64| bytes as f64 / 1e6;
+    println!(
+        "Wrote {} datasets, {:.1} MB (the largest {:.1} MB)",
+        report.datasets,
+        megabytes(report.bytes),
+        megabytes(report.largest)
+    );
+    println!("Objects converted: {}", report.summary.converted);
+    let mut dropped: Vec<_> = report.summary.dropped.iter().collect();
+    dropped.sort_by_key(|(_, count)| std::cmp::Reverse(**count));
+    let total: usize = dropped.iter().map(|(_, count)| **count).sum();
+    println!("Objects left out:  {total}");
+    for (class, count) in dropped {
+        println!("  {class:<8} {count}");
+    }
+    for (count, what) in [
+        (report.unreadable, "cells could not be read"),
+        (report.empty, "cells chart nothing"),
+        (
+            report.summary.open_rings,
+            "areas had an outline that does not close",
+        ),
+    ] {
+        if count > 0 {
+            println!("{count} {what}");
+        }
+    }
     Ok(())
 }
 
@@ -265,6 +340,7 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     let result = match &cli.command {
         Command::Tile(args) => run_tile(&cli.dictionary, args),
+        Command::S101(args) => run_s101(&cli.dictionary, args),
         Command::Inspect(args) => run_inspect(&cli.dictionary, args),
     };
     match result {

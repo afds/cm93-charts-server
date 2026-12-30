@@ -142,17 +142,8 @@ fn newest_edition(editions: &[PathBuf], dict: &Dictionary) -> Vec<NormalizedFeat
     })
 }
 
-/// The latest date (`YYYYMMDD`) at which a cell's data was updated or recorded.
 fn edition_date(features: &[NormalizedFeature]) -> Option<&str> {
-    features
-        .iter()
-        .flat_map(|f| &f.attributes)
-        .filter(|a| matches!(a.key.as_str(), "NMDATE" | "CPDATE" | "RECDAT"))
-        .filter_map(|a| match &a.value {
-            AttributeValue::String(date) if date.len() == 8 => Some(date.as_str()),
-            _ => None,
-        })
-        .max()
+    cm93_normalize::edition_date(features.iter().flat_map(|f| &f.attributes))
 }
 
 /// Everything needed to render tiles, shared across requests.

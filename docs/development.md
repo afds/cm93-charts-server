@@ -6,6 +6,7 @@
 | `cm93-normalize` | Turns them into geographic features; `opencpn` holds the S-57 translation |
 | `cm93-tile` | Cuts features into vector tiles; `chart` combines the scales |
 | `cm93-mbtiles` | Writes MBTiles files |
+| `cm93-s101` | Converts charts to S-101 |
 | `cm93-charts-server` | The tile server |
 | `cm93-cli` | The `cm93` command |
 
